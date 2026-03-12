@@ -1,0 +1,30 @@
+Type: test
+Command: python -m pytest app/tests/test_visa_td_parser.py -v
+Expected: All 15 tests pass
+Timestamp: 2026-03-11T00:00:00Z
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- /opt/homebrew/opt/python@3.12/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collecting ... collected 15 items
+
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_format_name PASSED [  6%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_required_columns PASSED [ 13%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_can_parse_with_all_required_columns PASSED [ 20%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_can_parse_missing_merchant_name PASSED [ 26%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_can_parse_missing_amount PASSED [ 33%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_can_parse_empty_headers PASSED [ 40%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_parse_sample_csv PASSED [ 46%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_parse_amount_negation PASSED [ 53%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_parse_description_stripping PASSED [ 60%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_parse_raw_category_stripping PASSED [ 66%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_transaction_id_is_generated PASSED [ 73%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_transaction_id_deterministic PASSED [ 80%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_parse_missing_required_columns_raises_error PASSED [ 86%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_parse_handles_various_date_formats PASSED [ 93%]
+app/tests/test_visa_td_parser.py::TestVisaTDParser::test_parse_returns_transaction_objects PASSED [100%]
+
+============================== 15 passed in 0.44s ==============================
+
+Status: PASS

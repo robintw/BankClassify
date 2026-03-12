@@ -1,0 +1,33 @@
+Type: file
+File: app/parsers/visa_td.py
+Expected: Visa TD parser implementation following BaseParser ABC pattern
+Timestamp: 2026-03-11T00:00:00Z
+
+IMPLEMENTATION SUMMARY:
+- Class: VisaTDParser(BaseParser)
+- FORMAT_NAME: "visa_td"
+- REQUIRED_COLUMNS: ["Merchant Name", "Merchant Category", "Amount", "Date", "Posted Date"]
+
+KEY FEATURES:
+1. Parses CSV files with Visa TD format
+2. Extracts and normalizes transaction data
+3. Handles amount negation (charges are expenses)
+4. Generates deterministic transaction hashes for deduplication
+5. Maps merchant category to raw_category field
+6. Strips whitespace from descriptions and categories
+7. Validates required columns before parsing
+
+CSV MAPPING:
+- date = "Date" (YYYY-MM-DD format)
+- description = "Merchant Name"
+- amount = -parse_amount("Amount") (negated for expenses)
+- raw_category = "Merchant Category"
+- source_file = filename
+- bank_format = "visa_td"
+
+ERROR HANDLING:
+- Raises ValueError if required columns are missing
+- Uses parse_date/parse_amount utilities for robust parsing
+- Uses transaction_hash utility for ID generation
+
+Status: PASS

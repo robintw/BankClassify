@@ -1,0 +1,9 @@
+Type: cli
+Command: python3 -c "from pathlib import Path; from app.parsers.visa_td import VisaTDParser; parser = VisaTDParser(); transactions = parser.parse(Path('/Users/mackh/Sites/spend-classifier/BankClassify/mack-data-test/visa-test.csv')); print(f'Successfully parsed {len(transactions)} transaction(s)'); [print(f'  {txn.date} | {txn.description} | ${txn.amount:.2f} | {txn.raw_category}') for txn in transactions]"
+Expected: Parser successfully reads visa-test.csv and extracts transaction data
+Timestamp: 2026-03-11T00:00:00Z
+
+Successfully parsed 1 transaction(s)
+  2026-02-12 | BCF - OAK BAY, QUEEN OF | $-3.50 | Transportation Services-not elsewhere classified
+
+Status: PASS
