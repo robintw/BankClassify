@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- /opt/homebrew/opt/python@3.12/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collecting ... collected 20 items
+
+app/tests/test_detector.py::TestDetectAndParse::test_detect_visa_td_format PASSED [  5%]
+app/tests/test_detector.py::TestDetectAndParse::test_detect_unsupported_format PASSED [ 10%]
+app/tests/test_detector.py::TestDetectAndParse::test_detect_file_not_found PASSED [ 15%]
+app/tests/test_detector.py::TestDetectAndParse::test_detect_empty_csv PASSED [ 20%]
+app/tests/test_detector.py::TestDetectAndParse::test_detect_invalid_csv PASSED [ 25%]
+app/tests/test_detector.py::TestDetectAndParse::test_visa_td_with_extra_columns PASSED [ 30%]
+app/tests/test_repository.py::TestInsertTransactions::test_insert_new_transactions PASSED [ 35%]
+app/tests/test_repository.py::TestInsertTransactions::test_insert_duplicate_transactions PASSED [ 40%]
+app/tests/test_repository.py::TestInsertTransactions::test_insert_mixed_new_and_duplicates PASSED [ 45%]
+app/tests/test_repository.py::TestLogImportRun::test_log_successful_import PASSED [ 50%]
+app/tests/test_repository.py::TestLogImportRun::test_log_failed_import PASSED [ 55%]
+app/tests/test_repository.py::TestGetRecentImports::test_get_recent_imports PASSED [ 60%]
+app/tests/test_repository.py::TestGetRecentImports::test_get_recent_imports_empty PASSED [ 65%]
+app/tests/test_repository.py::TestGetTransactionsFromImport::test_get_transactions_from_import PASSED [ 70%]
+app/tests/test_repository.py::TestGetTransactionsFromImport::test_get_transactions_from_import_limit PASSED [ 75%]
+app/tests/test_repository.py::TestGetTransactionsFromImport::test_get_transactions_from_nonexistent_import PASSED [ 80%]
+app/tests/test_import_workflow.py::TestImportWorkflow::test_end_to_end_import PASSED [ 85%]
+app/tests/test_import_workflow.py::TestImportWorkflow::test_duplicate_import_detection PASSED [ 90%]
+app/tests/test_import_workflow.py::TestImportWorkflow::test_import_error_logging PASSED [ 95%]
+app/tests/test_import_workflow.py::TestImportWorkflow::test_multiple_imports_same_database PASSED [100%]
+
+============================== 20 passed in 0.27s ==============================

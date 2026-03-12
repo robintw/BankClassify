@@ -1,0 +1,8 @@
+=== PARSERS Registry ===
+  VisaTDParser: FORMAT_NAME=visa_td
+  AmexParser: FORMAT_NAME=amex
+
+AmexParser detection: PASS (format=amex, transactions=1)
+  description=COFFEE SHOP, amount=-5.5
+VisaTDParser detection: PASS (format=visa_td, transactions=1)
+Header-only read (nrows=0): ['Date', 'Posted Date', 'Merchant Name']... in 0.4ms: PASS
