@@ -6,7 +6,42 @@ Provides functions to insert transactions, deduplicate, and log import runs.
 import sqlite3
 from typing import Optional
 from datetime import datetime
+import pandas as pd
 from app.models.transaction import Transaction
+
+
+def apply_rules_to_transaction(
+    conn: sqlite3.Connection,
+    txn_id: str,
+    description: str,
+) -> None:
+    """
+    Apply existing categorization rules to a newly inserted transaction.
+
+    Checks all rules whose pattern is a case-insensitive substring of the
+    description and sets user_category to the first matching rule's category.
+
+    Args:
+        conn: SQLite database connection
+        txn_id: Transaction ID to update
+        description: Transaction description to match against rules
+    """
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT pattern, category FROM categorization_rules ORDER BY id"
+        )
+        rules = cursor.fetchall()
+    except sqlite3.OperationalError:
+        # categorization_rules table may not exist yet; skip rule application
+        return
+    for pattern, category in rules:
+        if pattern.lower() in description.lower():
+            conn.execute(
+                "UPDATE transactions SET user_category = ? WHERE id = ?",
+                (category, txn_id),
+            )
+            break
 
 
 def insert_transactions(
@@ -15,9 +50,10 @@ def insert_transactions(
     source_file: str,
 ) -> tuple[int, int]:
     """
-    Insert transactions into the database with deduplication.
+    Insert transactions into the database with INSERT OR IGNORE deduplication.
 
     Skips transactions that already exist (based on transaction ID hash).
+    Applies any existing categorization rules to newly inserted transactions.
     Returns counts of inserted and skipped transactions.
 
     Args:
@@ -28,46 +64,31 @@ def insert_transactions(
     Returns:
         Tuple of (inserted_count, skipped_count)
     """
-    cursor = conn.cursor()
     inserted = 0
     skipped = 0
 
     for txn in transactions:
-        try:
-            # Check if transaction already exists
-            cursor.execute(
-                "SELECT id FROM transactions WHERE id = ?",
-                (txn.id,)
-            )
-            if cursor.fetchone():
-                skipped += 1
-                continue
-
-            # Insert new transaction
-            cursor.execute(
-                """
-                INSERT INTO transactions
-                (id, date, description, amount, raw_category, user_category, source_file, bank_format)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    txn.id,
-                    txn.date.isoformat(),
-                    txn.description,
-                    txn.amount,
-                    txn.raw_category,
-                    txn.user_category,
-                    txn.source_file or source_file,
-                    txn.bank_format,
-                )
-            )
+        cursor = conn.execute(
+            """
+            INSERT OR IGNORE INTO transactions
+            (id, date, description, amount, raw_category, user_category, source_file, bank_format)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                txn.id,
+                txn.date.isoformat(),
+                txn.description,
+                txn.amount,
+                txn.raw_category,
+                txn.user_category,
+                txn.source_file or source_file,
+                txn.bank_format,
+            ),
+        )
+        if cursor.rowcount == 1:
             inserted += 1
-        except sqlite3.IntegrityError:
-            # Handle duplicate key error
-            skipped += 1
-        except Exception as e:
-            # Log but don't fail on individual transaction errors
-            print(f"Warning: Failed to insert transaction {txn.id}: {e}")
+            apply_rules_to_transaction(conn, txn.id, txn.description)
+        else:
             skipped += 1
 
     conn.commit()
@@ -166,3 +187,26 @@ def get_transactions_from_import(
     )
     columns = [description[0] for description in cursor.description]
     return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+
+def get_import_history(conn: sqlite3.Connection) -> pd.DataFrame:
+    """
+    Get complete import history as a pandas DataFrame.
+
+    Retrieves all import runs ordered by import time (newest first).
+    Suitable for display in Streamlit tables.
+
+    Args:
+        conn: SQLite database connection
+
+    Returns:
+        DataFrame with columns: id, filename, bank_format, rows_imported,
+        rows_skipped, status, error_message, imported_at
+    """
+    query = """
+        SELECT id, filename, bank_format, rows_imported, rows_skipped, status,
+               error_message, imported_at
+        FROM import_runs
+        ORDER BY imported_at DESC
+    """
+    return pd.read_sql_query(query, conn)

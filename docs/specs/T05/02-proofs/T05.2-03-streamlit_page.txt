@@ -1,0 +1,22 @@
+Test 1: Syntax validation
+  Status: PASS - import_history.py compiles successfully
+
+Test 2: main() function exists
+  Status: PASS - main() function defined
+
+Test 3: get_import_history usage
+  Status: PASS - Uses get_import_history() as required
+
+Test 4: Status display with badges
+  Status: PASS - Displays import status
+
+Test 5: Error details in expandable sections
+  Status: PASS - Uses expandable sections for error details
+
+Test 6: Table display with columns
+  Status: PASS - Displays data in Streamlit table
+
+Test 7: Column configuration
+  Status: PASS - Configures display columns
+
+All tests PASSED

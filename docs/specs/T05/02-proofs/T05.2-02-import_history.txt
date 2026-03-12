@@ -1,0 +1,24 @@
+Test 1: get_import_history() with empty database
+  Type: DataFrame
+  Shape: (0, 8)
+  Columns: ['id', 'filename', 'bank_format', 'rows_imported', 'rows_skipped', 'status', 'error_message', 'imported_at']
+  Status: PASS - Returns DataFrame with correct schema
+
+Test 2: get_import_history() after logging an import
+  Number of rows: 1
+  First row filename: test_file.csv
+  First row status: ok
+  Status: PASS - Import logged and retrieved successfully
+
+Test 3: get_import_history() with error import
+  Number of rows: 2
+  Error filename: error_file.csv
+  Error message: Test error message
+  Status: PASS - Error imports captured correctly
+
+Test 4: Verify import ordering (newest first)
+  First import time: 2026-03-12 05:48:57
+  Second import time: 2026-03-12 05:48:57
+  Status: PASS - Imports ordered by imported_at DESC
+
+All tests PASSED

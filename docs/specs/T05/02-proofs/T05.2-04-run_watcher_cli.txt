@@ -1,0 +1,31 @@
+Test 1: File exists
+  Status: PASS - app/watcher/run_watcher.py created
+
+Test 2: Syntax validation
+  Status: PASS - run_watcher.py compiles without errors
+
+Test 3: Shebang line
+  Status: PASS - Includes #!/usr/bin/env python3
+
+Test 4: Imports start_watcher from file_watcher
+  Status: PASS - Uses 'from watcher.file_watcher import start_watcher'
+
+Test 5: Logging configuration
+  Status: PASS - Configures logging with level and format
+
+Test 6: SPEND_INBOX_DIR environment variable
+  Status: PASS - Reads from os.environ.get("SPEND_INBOX_DIR", Path.home() / "spend-inbox")
+
+Test 7: Creates watch directory
+  Status: PASS - Uses INBOX.mkdir(exist_ok=True)
+
+Test 8: Calls start_watcher()
+  Status: PASS - Calls start_watcher(INBOX) to initialize watcher
+
+Test 9: Signal handlers
+  Status: PASS - Implements shutdown() for SIGINT and SIGTERM
+
+Test 10: Main loop
+  Status: PASS - Uses while True: time.sleep(1) to keep watcher running
+
+All tests PASSED
