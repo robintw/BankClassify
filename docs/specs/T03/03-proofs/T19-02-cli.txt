@@ -1,0 +1,26 @@
+Type: cli
+Command: python -c "... (integration verification of all 6 new methods)"
+Expected: All methods execute correctly and return expected values
+Timestamp: 2026-03-11T00:00:00Z
+
+Output:
+get_uncategorized: ['t1']
+get_all_categories (before): ['Transport']
+save_category: t1 set to Coffee
+categories table: ['Coffee', 'Transport']
+save_bulk_category: updated=2, rule_id=1
+apply_rules_to_transaction (no match): False
+apply_rules_to_transaction (match): True
+get_merchant_match_count(McDonald): 0
+ALL CHECKS PASSED
+
+Notes:
+- get_uncategorized correctly excludes t2 which has user_category='Transport'
+- get_all_categories unions categories table with transaction user_category values
+- save_category sets user_category and inserts into categories table
+- save_bulk_category updates 2 transactions matching 'Starbucks' pattern and creates rule id=1
+- apply_rules_to_transaction returns False when no rule matches
+- apply_rules_to_transaction returns True and sets category when rule matches
+- get_merchant_match_count returns 0 because McDonalds was just categorized (user_category set)
+
+Status: PASS

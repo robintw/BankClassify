@@ -10,6 +10,12 @@ from app.db.repository import (
     log_import_run,
     get_recent_imports,
     get_transactions_from_import,
+    get_uncategorized,
+    get_all_categories,
+    save_category,
+    save_bulk_category,
+    apply_rules_to_transaction,
+    get_merchant_match_count,
 )
 from app.models.transaction import Transaction
 
@@ -35,6 +41,20 @@ def temp_db():
         source_file TEXT,
         bank_format TEXT,
         imported_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS categories (
+        name TEXT PRIMARY KEY,
+        parent_name TEXT,
+        created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS categorization_rules (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        pattern TEXT NOT NULL,
+        category TEXT NOT NULL,
+        created_at TEXT DEFAULT (datetime('now')),
+        UNIQUE(pattern, category)
     );
 
     CREATE TABLE IF NOT EXISTS import_runs (
@@ -278,3 +298,289 @@ class TestGetTransactionsFromImport:
         result = get_transactions_from_import(temp_db, "nonexistent.csv")
 
         assert len(result) == 0
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def _make_txn(txn_id: str, description: str, user_category=None) -> Transaction:
+    return Transaction(
+        id=txn_id,
+        date=date(2024, 1, 15),
+        description=description,
+        amount=-10.00,
+        user_category=user_category,
+    )
+
+
+class TestGetUncategorized:
+    """Tests for get_uncategorized."""
+
+    def test_returns_only_uncategorized(self, temp_db):
+        """Only transactions with user_category IS NULL are returned."""
+        txns = [
+            _make_txn("u1", "Coffee Shop"),
+            _make_txn("u2", "Grocery Store"),
+            _make_txn("c1", "Gas Station", user_category="Transport"),
+        ]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        df = get_uncategorized(temp_db)
+
+        assert set(df["id"].tolist()) == {"u1", "u2"}
+
+    def test_limit_is_respected(self, temp_db):
+        """Limit parameter caps returned rows."""
+        txns = [_make_txn(f"u{i}", f"Shop {i}") for i in range(10)]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        df = get_uncategorized(temp_db, limit=3)
+
+        assert len(df) == 3
+
+    def test_empty_when_all_categorized(self, temp_db):
+        """Returns empty DataFrame when all transactions are categorized."""
+        txns = [_make_txn("c1", "Coffee", user_category="Food")]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        df = get_uncategorized(temp_db)
+
+        assert df.empty
+
+    def test_default_limit_500(self, temp_db):
+        """Default limit is 500 rows."""
+        txns = [_make_txn(f"u{i}", f"Shop {i}") for i in range(10)]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        df = get_uncategorized(temp_db)  # default limit=500
+
+        assert len(df) == 10
+
+
+class TestGetAllCategories:
+    """Tests for get_all_categories."""
+
+    def test_returns_categories_from_table(self, temp_db):
+        """Returns names from categories table."""
+        temp_db.execute("INSERT INTO categories (name) VALUES ('Food')")
+        temp_db.execute("INSERT INTO categories (name) VALUES ('Transport')")
+        temp_db.commit()
+
+        cats = get_all_categories(temp_db)
+
+        assert "Food" in cats
+        assert "Transport" in cats
+
+    def test_returns_categories_from_transactions(self, temp_db):
+        """Returns categories used in transactions even if not in categories table."""
+        txns = [_make_txn("t1", "Gym", user_category="Health")]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        cats = get_all_categories(temp_db)
+
+        assert "Health" in cats
+
+    def test_deduplication(self, temp_db):
+        """Same category in both tables appears only once."""
+        temp_db.execute("INSERT INTO categories (name) VALUES ('Food')")
+        temp_db.commit()
+        txns = [_make_txn("t1", "Pizza", user_category="Food")]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        cats = get_all_categories(temp_db)
+
+        assert cats.count("Food") == 1
+
+    def test_empty_when_no_categories(self, temp_db):
+        """Returns empty list when no categories exist."""
+        assert get_all_categories(temp_db) == []
+
+
+class TestSaveCategory:
+    """Tests for save_category."""
+
+    def test_sets_user_category(self, temp_db):
+        """Sets user_category on the specified transaction."""
+        txns = [_make_txn("t1", "Starbucks")]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        save_category(temp_db, "t1", "Coffee")
+
+        row = temp_db.execute(
+            "SELECT user_category FROM transactions WHERE id = 't1'"
+        ).fetchone()
+        assert row[0] == "Coffee"
+
+    def test_ensures_category_exists(self, temp_db):
+        """Inserts category into categories table."""
+        txns = [_make_txn("t1", "Starbucks")]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        save_category(temp_db, "t1", "Coffee")
+
+        row = temp_db.execute(
+            "SELECT name FROM categories WHERE name = 'Coffee'"
+        ).fetchone()
+        assert row is not None
+
+    def test_does_not_duplicate_category(self, temp_db):
+        """Saving same category twice does not raise or duplicate."""
+        temp_db.execute("INSERT INTO categories (name) VALUES ('Food')")
+        temp_db.commit()
+        txns = [_make_txn("t1", "Pizza")]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        # Should not raise
+        save_category(temp_db, "t1", "Food")
+
+        count = temp_db.execute(
+            "SELECT COUNT(*) FROM categories WHERE name = 'Food'"
+        ).fetchone()[0]
+        assert count == 1
+
+
+class TestSaveBulkCategory:
+    """Tests for save_bulk_category."""
+
+    def test_updates_matching_transactions(self, temp_db):
+        """Applies category to all matching uncategorized transactions."""
+        txns = [
+            _make_txn("t1", "Starbucks Coffee"),
+            _make_txn("t2", "Starbucks Reserve"),
+            _make_txn("t3", "McDonald's"),
+        ]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        updated, rule_id = save_bulk_category(temp_db, "Starbucks", "Coffee")
+
+        assert updated == 2
+        assert rule_id > 0
+        row = temp_db.execute(
+            "SELECT user_category FROM transactions WHERE id = 't3'"
+        ).fetchone()
+        assert row[0] is None
+
+    def test_saves_categorization_rule(self, temp_db):
+        """Creates a rule in categorization_rules table."""
+        txns = [_make_txn("t1", "Shell Gas")]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        save_bulk_category(temp_db, "Shell", "Transport")
+
+        row = temp_db.execute(
+            "SELECT category FROM categorization_rules WHERE pattern = 'Shell'"
+        ).fetchone()
+        assert row is not None
+        assert row[0] == "Transport"
+
+    def test_returns_zero_when_no_matches(self, temp_db):
+        """Returns 0 updated when no transactions match the pattern."""
+        updated, rule_id = save_bulk_category(temp_db, "NoMatch", "Misc")
+        assert updated == 0
+
+    def test_idempotent_rule_creation(self, temp_db):
+        """Calling twice with same pattern/category does not raise."""
+        txns = [_make_txn("t1", "Amazon")]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        save_bulk_category(temp_db, "Amazon", "Shopping")
+        # Second call should not raise
+        save_bulk_category(temp_db, "Amazon", "Shopping")
+
+        count = temp_db.execute(
+            "SELECT COUNT(*) FROM categorization_rules WHERE pattern = 'Amazon'"
+        ).fetchone()[0]
+        assert count == 1
+
+
+class TestApplyRulesToTransaction:
+    """Tests for apply_rules_to_transaction."""
+
+    def test_returns_true_when_rule_matches(self, temp_db):
+        """Returns True and applies category when a matching rule exists."""
+        temp_db.execute(
+            "INSERT INTO categorization_rules (pattern, category) VALUES ('Starbucks', 'Coffee')"
+        )
+        temp_db.commit()
+        txns = [_make_txn("t1", "Starbucks Coffee")]
+        insert_transactions(temp_db, txns, "test.csv")
+        # Clear category set during insert
+        temp_db.execute("UPDATE transactions SET user_category = NULL WHERE id = 't1'")
+        temp_db.commit()
+
+        result = apply_rules_to_transaction(temp_db, "t1", "Starbucks Coffee")
+
+        assert result is True
+        row = temp_db.execute(
+            "SELECT user_category FROM transactions WHERE id = 't1'"
+        ).fetchone()
+        assert row[0] == "Coffee"
+
+    def test_returns_false_when_no_rule_matches(self, temp_db):
+        """Returns False when no rule pattern matches the description."""
+        temp_db.execute(
+            "INSERT INTO categorization_rules (pattern, category) VALUES ('McDonald', 'FastFood')"
+        )
+        temp_db.commit()
+        txns = [_make_txn("t1", "Starbucks")]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        result = apply_rules_to_transaction(temp_db, "t1", "Starbucks")
+
+        assert result is False
+
+    def test_applies_first_matching_rule(self, temp_db):
+        """When multiple rules match, only the first is applied."""
+        temp_db.execute(
+            "INSERT INTO categorization_rules (pattern, category) VALUES ('Star', 'Entertainment')"
+        )
+        temp_db.execute(
+            "INSERT INTO categorization_rules (pattern, category) VALUES ('Starbucks', 'Coffee')"
+        )
+        temp_db.commit()
+        txns = [_make_txn("t1", "Starbucks")]
+        insert_transactions(temp_db, txns, "test.csv")
+        temp_db.execute("UPDATE transactions SET user_category = NULL WHERE id = 't1'")
+        temp_db.commit()
+
+        apply_rules_to_transaction(temp_db, "t1", "Starbucks")
+
+        row = temp_db.execute(
+            "SELECT user_category FROM transactions WHERE id = 't1'"
+        ).fetchone()
+        # First inserted rule should win
+        assert row[0] == "Entertainment"
+
+
+class TestGetMerchantMatchCount:
+    """Tests for get_merchant_match_count."""
+
+    def test_counts_uncategorized_matches(self, temp_db):
+        """Returns count of uncategorized transactions matching pattern."""
+        txns = [
+            _make_txn("t1", "Starbucks Coffee"),
+            _make_txn("t2", "Starbucks Reserve"),
+            _make_txn("t3", "McDonald's"),
+            _make_txn("t4", "Starbucks Drive", user_category="Coffee"),
+        ]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        count = get_merchant_match_count(temp_db, "Starbucks")
+
+        # t4 is categorized, so only t1 and t2 should count
+        assert count == 2
+
+    def test_returns_zero_when_no_match(self, temp_db):
+        """Returns 0 when no uncategorized transactions match."""
+        assert get_merchant_match_count(temp_db, "NoMatch") == 0
+
+    def test_case_insensitive_pattern(self, temp_db):
+        """Pattern matching is case-insensitive via LIKE."""
+        txns = [_make_txn("t1", "STARBUCKS")]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        # SQLite LIKE is case-insensitive for ASCII by default
+        count = get_merchant_match_count(temp_db, "starbucks")
+
+        assert count == 1

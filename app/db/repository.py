@@ -14,7 +14,7 @@ def apply_rules_to_transaction(
     conn: sqlite3.Connection,
     txn_id: str,
     description: str,
-) -> None:
+) -> bool:
     """
     Apply existing categorization rules to a newly inserted transaction.
 
@@ -25,6 +25,9 @@ def apply_rules_to_transaction(
         conn: SQLite database connection
         txn_id: Transaction ID to update
         description: Transaction description to match against rules
+
+    Returns:
+        True if a rule was applied, False otherwise
     """
     try:
         cursor = conn.cursor()
@@ -34,14 +37,15 @@ def apply_rules_to_transaction(
         rules = cursor.fetchall()
     except sqlite3.OperationalError:
         # categorization_rules table may not exist yet; skip rule application
-        return
+        return False
     for pattern, category in rules:
         if pattern.lower() in description.lower():
             conn.execute(
                 "UPDATE transactions SET user_category = ? WHERE id = ?",
                 (category, txn_id),
             )
-            break
+            return True
+    return False
 
 
 def insert_transactions(
@@ -210,3 +214,147 @@ def get_import_history(conn: sqlite3.Connection) -> pd.DataFrame:
         ORDER BY imported_at DESC
     """
     return pd.read_sql_query(query, conn)
+
+
+def get_uncategorized(conn: sqlite3.Connection, limit: int = 500) -> pd.DataFrame:
+    """
+    Return transactions where user_category IS NULL.
+
+    Args:
+        conn: SQLite database connection
+        limit: Maximum number of transactions to return (default 500)
+
+    Returns:
+        DataFrame of uncategorized transactions ordered by date descending
+    """
+    query = """
+        SELECT id, date, description, amount, raw_category, user_category,
+               source_file, bank_format, imported_at
+        FROM transactions
+        WHERE user_category IS NULL
+        ORDER BY date DESC
+        LIMIT ?
+    """
+    return pd.read_sql_query(query, conn, params=(limit,))
+
+
+def get_all_categories(conn: sqlite3.Connection) -> list:
+    """
+    Return distinct category names from categories table plus any used in transactions.
+
+    Args:
+        conn: SQLite database connection
+
+    Returns:
+        Sorted list of unique category names
+    """
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        SELECT name FROM categories
+        UNION
+        SELECT DISTINCT user_category FROM transactions
+        WHERE user_category IS NOT NULL
+        ORDER BY name
+        """
+    )
+    return [row[0] for row in cursor.fetchall()]
+
+
+def save_category(
+    conn: sqlite3.Connection,
+    transaction_id: str,
+    category: str,
+) -> None:
+    """
+    Set user_category for a single transaction and ensure the category exists.
+
+    Args:
+        conn: SQLite database connection
+        transaction_id: Transaction ID to update
+        category: Category name to assign
+    """
+    conn.execute(
+        "INSERT OR IGNORE INTO categories (name) VALUES (?)",
+        (category,),
+    )
+    conn.execute(
+        "UPDATE transactions SET user_category = ? WHERE id = ?",
+        (category, transaction_id),
+    )
+    conn.commit()
+
+
+def save_bulk_category(
+    conn: sqlite3.Connection,
+    description_pattern: str,
+    category: str,
+) -> tuple:
+    """
+    Apply category to all transactions where description LIKE %pattern%.
+    Also saves a categorization_rule for future imports.
+
+    Args:
+        conn: SQLite database connection
+        description_pattern: Substring pattern to match against descriptions
+        category: Category name to apply
+
+    Returns:
+        Tuple of (updated_transaction_count, rule_id)
+    """
+    conn.execute(
+        "INSERT OR IGNORE INTO categories (name) VALUES (?)",
+        (category,),
+    )
+
+    cursor = conn.execute(
+        """
+        UPDATE transactions
+        SET user_category = ?
+        WHERE description LIKE ?
+        """,
+        (category, f"%{description_pattern}%"),
+    )
+    updated_count = cursor.rowcount
+
+    rule_cursor = conn.execute(
+        """
+        INSERT OR IGNORE INTO categorization_rules (pattern, category)
+        VALUES (?, ?)
+        """,
+        (description_pattern, category),
+    )
+    if rule_cursor.lastrowid and rule_cursor.rowcount == 1:
+        rule_id = rule_cursor.lastrowid
+    else:
+        # Rule already existed — fetch its id
+        row = conn.execute(
+            "SELECT id FROM categorization_rules WHERE pattern = ? AND category = ?",
+            (description_pattern, category),
+        ).fetchone()
+        rule_id = row[0] if row else 0
+
+    conn.commit()
+    return (updated_count, rule_id)
+
+
+def get_merchant_match_count(conn: sqlite3.Connection, pattern: str) -> int:
+    """
+    Count uncategorized transactions whose description matches pattern.
+
+    Args:
+        conn: SQLite database connection
+        pattern: Substring pattern to match against descriptions
+
+    Returns:
+        Number of uncategorized transactions matching the pattern
+    """
+    cursor = conn.execute(
+        """
+        SELECT COUNT(*) FROM transactions
+        WHERE user_category IS NULL
+          AND description LIKE ?
+        """,
+        (f"%{pattern}%",),
+    )
+    return cursor.fetchone()[0]
