@@ -20,8 +20,8 @@ def transaction_hash(txn_date: date, description: str, amount: float) -> str:
     """
     date_str = txn_date.isoformat()
     desc = description.lower().strip()
-    desc = re.sub(r"\s+", " ", desc)
-    desc = re.sub(r"[^\w\s]", "", desc)
+    desc = re.sub(r"[^\w\s]", " ", desc)
+    desc = re.sub(r"\s+", " ", desc).strip()
     try:
         amount_str = str(Decimal(str(amount)).quantize(Decimal("0.01")))
     except InvalidOperation:
