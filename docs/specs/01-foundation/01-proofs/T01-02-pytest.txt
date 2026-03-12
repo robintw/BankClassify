@@ -1,0 +1,40 @@
+Test Results for T01: Project Foundation
+==========================================
+
+Task: T01 - Project foundation — SQLite schema & data models
+Verification Type: Pytest Execution
+Command: python -m pytest app/tests/test_db_init.py -v
+Timestamp: 2026-03-11T23:00:00Z
+
+Expected:
+---------
+All smoke tests in test_db_init.py should pass, confirming:
+1. Database initializes with all required tables
+2. DB initialization is idempotent
+3. Transaction model hash field works correctly
+4. Connection returns proper row factory
+
+Test Output:
+============
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- /opt/homebrew/opt/python@3.12/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collecting ... collected 4 items
+
+app/tests/test_db_init.py::TestDBInitialization::test_db_creates_all_tables PASSED [ 25%]
+app/tests/test_db_init.py::TestDBInitialization::test_db_idempotent PASSED [ 50%]
+app/tests/test_db_init.py::TestDBInitialization::test_transaction_model_hash_field PASSED [ 75%]
+app/tests/test_db_init.py::TestDBInitialization::test_connection_returns_row_factory PASSED [100%]
+
+============================== 4 passed in 0.01s =======================================
+
+Test Summary:
+=============
+✓ test_db_creates_all_tables - PASSED
+✓ test_db_idempotent - PASSED
+✓ test_transaction_model_hash_field - PASSED
+✓ test_connection_returns_row_factory - PASSED
+
+All tests passed successfully. Database foundation is working correctly.
+Status: PASS

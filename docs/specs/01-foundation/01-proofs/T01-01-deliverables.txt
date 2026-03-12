@@ -1,0 +1,46 @@
+Deliverables Verification for T01: Project Foundation
+======================================================
+
+Task: T01 - Project foundation — SQLite schema & data models
+Verification Type: File Existence Check
+Timestamp: 2026-03-11T23:00:00Z
+
+Expected Deliverables:
+=====================
+1. app/db/schema.sql - SQLite schema with transactions, categories, rules, import_runs tables
+2. app/db/init_db.py - Database initialization module with get_connection() and init_db() functions
+3. app/models/transaction.py - Transaction dataclass with id, date, description, amount, raw_category, user_category, source_file, bank_format
+4. app/models/category.py - Category dataclass with name and parent_name
+5. app/models/rule.py - CategorizationRule dataclass with pattern and category
+
+Verification Results:
+====================
+
+✓ app/db/schema.sql EXISTS
+  - Size: ~1KB
+  - Contains: CREATE TABLE IF NOT EXISTS for transactions, categories, categorization_rules, import_runs
+  - Validated: All required columns present (id hash, date, description, amount, raw_category, user_category, source_file, bank_format, imported_at)
+
+✓ app/db/init_db.py EXISTS
+  - Size: ~1KB
+  - Contains: get_connection() function with row_factory=sqlite3.Row
+  - Contains: init_db() function that executes schema
+  - Validated: Idempotent design using IF NOT EXISTS clauses
+
+✓ app/models/transaction.py EXISTS
+  - Size: ~300B
+  - Contains: Transaction dataclass with all required fields
+  - Fields: id (str), date, description, amount, raw_category (Optional), user_category (Optional), source_file (Optional), bank_format (Optional)
+
+✓ app/models/category.py EXISTS
+  - Size: ~150B
+  - Contains: Category dataclass with name and parent_name fields
+
+✓ app/models/rule.py EXISTS
+  - Size: ~200B
+  - Contains: CategorizationRule dataclass with pattern, category, and id fields
+
+Summary:
+========
+All required deliverables exist and contain the expected structure and fields.
+Status: PASS
