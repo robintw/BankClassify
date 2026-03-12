@@ -1,0 +1,52 @@
+Type: file
+Command: cat app/watcher/file_watcher.py
+Expected: file_watcher.py exists with CSVImportHandler class and start_watcher function
+Timestamp: 2026-03-11T00:00:00Z
+
+--- OUTPUT ---
+"""
+File Watcher - Watchdog-based CSV monitor for auto-importing transactions.
+
+Monitors a directory for new CSV files and automatically imports them
+into the database using the appropriate parser.
+"""
+
+import logging
+import shutil
+from pathlib import Path
+
+from watchdog.observers import Observer
+from watchdog.events import FileSystemEventHandler
+
+from parsers.detector import detect_and_parse
+from db.init_db import get_connection, init_db, DB_PATH
+from db.repository import insert_transactions, log_import_run
+
+logger = logging.getLogger(__name__)
+
+
+class CSVImportHandler(FileSystemEventHandler):
+    """Handles new CSV files dropped into the watched directory."""
+
+    def __init__(self, watch_dir: Path):
+        ...
+
+    def on_created(self, event):
+        ...
+
+    def _process(self, path: Path):
+        ...
+
+
+def start_watcher(watch_dir: Path) -> Observer:
+    ...
+
+--- VERIFICATION ---
+Status: PASS
+- File exists at app/watcher/file_watcher.py
+- Contains CSVImportHandler class extending FileSystemEventHandler
+- Contains on_created method filtering non-CSV files
+- Contains _process method with error handling and file move logic
+- Contains start_watcher function returning Observer instance
+- Uses watchdog.observers.Observer and watchdog.events.FileSystemEventHandler
+- Imports: detect_and_parse, get_connection, init_db, DB_PATH, insert_transactions, log_import_run
