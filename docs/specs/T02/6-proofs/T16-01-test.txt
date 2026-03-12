@@ -1,0 +1,75 @@
+Type: test
+Command: python -m pytest app/tests/test_parsers.py -v
+Expected: All 12 tests pass
+Timestamp: 2026-03-11T22:30:00Z
+
+Test Results:
+=============
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collecting ... collected 12 items
+
+app/tests/test_parsers.py::TestVisaTDParserWithRealData::test_visa_parser PASSED [  8%]
+app/tests/test_parsers.py::TestAmexParserWithRealData::test_amex_parser PASSED [ 16%]
+app/tests/test_parsers.py::TestDetectorWithRealData::test_detector_visa PASSED [ 25%]
+app/tests/test_parsers.py::TestDetectorWithRealData::test_detector_amex PASSED [ 33%]
+app/tests/test_parsers.py::TestDeduplicationBehavior::test_dedup_skips_reimport PASSED [ 41%]
+app/tests/test_parsers.py::TestAmountNegationForCharges::test_amount_is_negative_for_charges_visa PASSED [ 50%]
+app/tests/test_parsers.py::TestAmountNegationForCharges::test_amount_is_negative_for_charges_amex PASSED [ 58%]
+app/tests/test_parsers.py::TestParseUtilsAmount::test_parse_amount_dollar_sign PASSED [ 66%]
+app/tests/test_parsers.py::TestParseUtilsAmount::test_parse_amount_comma PASSED [ 75%]
+app/tests/test_parsers.py::TestParseUtilsAmount::test_parse_amount_dollar_and_comma PASSED [ 83%]
+app/tests/test_parsers.py::TestParseUtilsAmount::test_parse_amount_no_decimals PASSED [ 91%]
+app/tests/test_parsers.py::TestParseUtilsAmount::test_parse_amount_various_formats PASSED [100%]
+
+============================== 12 passed in 0.20s ==============================
+
+Test Coverage Summary:
+======================
+
+1. test_visa_parser: PASS
+   - Parses mack-data-test/visa-test.csv correctly
+   - Asserts 1 transaction
+   - Amount = -3.50 (negated for expense)
+   - Description = "BCF - OAK BAY, QUEEN OF"
+   - Raw category contains "Transportation"
+
+2. test_amex_parser: PASS
+   - Parses mack-data-test/amex-test.csv correctly
+   - Asserts 1 transaction
+   - Amount = -262.90 (negated for charge)
+   - Description starts with "WESTJET AIRLINES"
+   - Raw category = "Airline"
+
+3. test_detector_visa: PASS
+   - detect_and_parse(visa-test.csv) returns ("visa_td", [...])
+   - Returns correct format string
+   - Returns list of Transaction objects
+
+4. test_detector_amex: PASS
+   - detect_and_parse(amex-test.csv) returns ("amex", [...])
+   - Returns correct format string
+   - Returns list of Transaction objects
+
+5. test_dedup_skips_reimport: PASS
+   - First insert of transaction returns (1, 0)
+   - Second insert of same transaction returns (0, 1)
+   - Deduplication works correctly
+
+6. test_amount_is_negative_for_charges_visa: PASS
+   - All Visa charges parsed as negative floats
+   - Multiple test cases verify consistency
+
+7. test_amount_is_negative_for_charges_amex: PASS
+   - All Amex charges parsed as negative floats
+   - Multiple test cases verify consistency
+
+8-12. test_parse_utils tests: PASS
+   - parse_amount("$3.50") == 3.50
+   - parse_amount("5,488.97") == 5488.97
+   - All format variations handled correctly
+
+Status: PASS

@@ -1,0 +1,102 @@
+Type: implementation
+Description: Comprehensive parser tests implementation
+Timestamp: 2026-03-11T22:30:00Z
+
+Implementation Summary:
+=======================
+
+File Created: app/tests/test_parsers.py
+Purpose: Consolidated comprehensive tests for all parsers and detector
+
+Test Classes and Methods:
+=========================
+
+1. TestVisaTDParserWithRealData
+   - test_visa_parser: Tests Visa TD parser with real test data
+     * Uses: /Users/mackh/Sites/spend-classifier/BankClassify/mack-data-test/visa-test.csv
+     * Verifies: 1 transaction parsed
+     * Validates: amount=-3.50, description="BCF - OAK BAY, QUEEN OF"
+     * Checks: raw_category contains "Transportation"
+
+2. TestAmexParserWithRealData
+   - test_amex_parser: Tests Amex parser with real test data
+     * Uses: /Users/mackh/Sites/spend-classifier/BankClassify/mack-data-test/amex-test.csv
+     * Verifies: 1 transaction parsed
+     * Validates: amount=-262.90, description starts with "WESTJET AIRLINES"
+     * Checks: raw_category="Airline"
+
+3. TestDetectorWithRealData
+   - test_detector_visa: Tests format detection for Visa CSV
+     * Format returned: "visa_td"
+     * Validates Transaction objects in list
+
+   - test_detector_amex: Tests format detection for Amex CSV
+     * Format returned: "amex"
+     * Validates Transaction objects in list
+
+4. TestDeduplicationBehavior
+   - test_dedup_skips_reimport: Tests duplicate import skipping
+     * First insert: (1, 0) - inserted=1, skipped=0
+     * Second insert: (0, 1) - inserted=0, skipped=1
+     * Uses: conftest.py db_conn fixture for temporary test database
+
+5. TestAmountNegationForCharges
+   - test_amount_is_negative_for_charges_visa: Validates Visa amount negation
+     * Tests: Multiple transactions with different amounts
+     * Verifies: All amounts are negative floats
+     * Values tested: -50.00, -25.75, -60.00
+
+   - test_amount_is_negative_for_charges_amex: Validates Amex amount negation
+     * Tests: Multiple transactions with different amounts
+     * Verifies: All amounts are negative floats
+     * Values tested: -500.00, -75.50, -120.30
+
+6. TestParseUtilsAmount
+   - test_parse_amount_dollar_sign: parse_amount("$3.50") == 3.50
+   - test_parse_amount_comma: parse_amount("5,488.97") == 5488.97
+   - test_parse_amount_dollar_and_comma: parse_amount("$5,488.97") == 5488.97
+   - test_parse_amount_no_decimals: parse_amount("262.90") == 262.90
+   - test_parse_amount_various_formats: Tests all format variations
+
+Test Coverage Requirements Met:
+================================
+
+From Task Description:
+- test_visa_parser: parse mack-data-test/visa-test.csv ✓
+  Assert 1 transaction, amount=-3.50, description="BCF - OAK BAY, QUEEN OF" ✓
+  raw_category contains "Transportation" ✓
+
+- test_amex_parser: parse mack-data-test/amex-test.csv ✓
+  Assert 1 transaction, amount=-262.90 ✓
+  description="WESTJET AIRLINES..." ✓
+  raw_category="Airline" ✓
+
+- test_detector_visa: detect_and_parse(visa-test.csv) returns ("visa_td", [...]) ✓
+
+- test_detector_amex: detect_and_parse(amex-test.csv) returns ("amex", [...]) ✓
+
+- test_dedup_skips_reimport: insert same transactions twice ✓
+  Second call returns (0, N) ✓
+
+- test_amount_is_negative_for_charges: all parsed Visa/Amex charges negative ✓
+
+- test_parse_utils_amount: parse_amount("$3.50") == 3.50 ✓
+  parse_amount("5,488.97") == 5488.97 ✓
+
+Fixtures Used:
+===============
+- parser: Creates VisaTDParser or AmexParser instances
+- visa_test_data: Path to /Users/mackh/Sites/spend-classifier/BankClassify/mack-data-test/visa-test.csv
+- amex_test_data: Path to /Users/mackh/Sites/spend-classifier/BankClassify/mack-data-test/amex-test.csv
+- db_conn: From conftest.py - temporary test database with initialized schema
+
+Design Decisions:
+=================
+1. Organized tests by functionality (parser, detector, dedup, amount negation, utils)
+2. Used real test data from mack-data-test directory as required
+3. Leveraged existing conftest.py fixture for database tests
+4. Did not duplicate tests already in test_visa_td_parser.py and test_amex_parser.py
+5. Focused on integration-level tests with real test data
+6. All tests use pytest conventions and fixtures
+
+Status: COMPLETE
