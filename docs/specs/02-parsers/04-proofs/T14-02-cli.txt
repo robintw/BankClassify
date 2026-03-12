@@ -1,0 +1,40 @@
+Type: cli
+Description: Test Amex parser with actual amex-test.csv file
+Expected: Successfully parse 1 transaction from the test file
+Timestamp: 2026-03-11T00:00:00Z
+
+COMMAND:
+python -c "
+from pathlib import Path
+from app.parsers.amex import AmexParser
+
+parser = AmexParser()
+test_file = Path('/Users/mackh/Sites/spend-classifier/BankClassify/mack-data-test/amex-test.csv')
+transactions = parser.parse(test_file)
+
+print(f'Parsed {len(transactions)} transactions from {test_file.name}')
+for i, txn in enumerate(transactions, 1):
+    print(f'Transaction {i}:')
+    print(f'  Date: {txn.date}')
+    print(f'  Description: {txn.description}')
+    print(f'  Amount: {txn.amount}')
+    print(f'  Category: {txn.raw_category}')
+    print(f'  ID: {txn.id[:16]}...')
+"
+
+OUTPUT:
+Parsed 1 transactions from amex-test.csv
+Transaction 1:
+  Date: 2025-08-13
+  Description: WESTJET AIRLINES 410000 CAMBRIDGE BAY
+  Amount: -262.9
+  Category: Airline
+  ID: f0fbd9c00e17a2cf...
+
+Status: PASS
+Successfully parsed the test CSV file with correct:
+- Date parsing from DD/MM/YYYY format
+- Amount negation for charges
+- Transaction description extraction
+- Category mapping
+- Transaction ID generation
