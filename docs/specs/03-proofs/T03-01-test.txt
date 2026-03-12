@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- /opt/homebrew/opt/python@3.12/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collecting ... collected 31 items
+
+app/tests/test_repository.py::TestInsertTransactions::test_insert_new_transactions PASSED [  3%]
+app/tests/test_repository.py::TestInsertTransactions::test_insert_duplicate_transactions PASSED [  6%]
+app/tests/test_repository.py::TestInsertTransactions::test_insert_mixed_new_and_duplicates PASSED [  9%]
+app/tests/test_repository.py::TestLogImportRun::test_log_successful_import PASSED [ 12%]
+app/tests/test_repository.py::TestLogImportRun::test_log_failed_import PASSED [ 16%]
+app/tests/test_repository.py::TestGetRecentImports::test_get_recent_imports PASSED [ 19%]
+app/tests/test_repository.py::TestGetRecentImports::test_get_recent_imports_empty PASSED [ 22%]
+app/tests/test_repository.py::TestGetTransactionsFromImport::test_get_transactions_from_import PASSED [ 25%]
+app/tests/test_repository.py::TestGetTransactionsFromImport::test_get_transactions_from_import_limit PASSED [ 29%]
+app/tests/test_repository.py::TestGetTransactionsFromImport::test_get_transactions_from_nonexistent_import PASSED [ 32%]
+app/tests/test_repository.py::TestGetUncategorized::test_returns_only_uncategorized PASSED [ 35%]
+app/tests/test_repository.py::TestGetUncategorized::test_limit_is_respected PASSED [ 38%]
+app/tests/test_repository.py::TestGetUncategorized::test_empty_when_all_categorized PASSED [ 41%]
+app/tests/test_repository.py::TestGetUncategorized::test_default_limit_500 PASSED [ 45%]
+app/tests/test_repository.py::TestGetAllCategories::test_returns_categories_from_table PASSED [ 48%]
+app/tests/test_repository.py::TestGetAllCategories::test_returns_categories_from_transactions PASSED [ 51%]
+app/tests/test_repository.py::TestGetAllCategories::test_deduplication PASSED [ 54%]
+app/tests/test_repository.py::TestGetAllCategories::test_empty_when_no_categories PASSED [ 58%]
+app/tests/test_repository.py::TestSaveCategory::test_sets_user_category PASSED [ 61%]
+app/tests/test_repository.py::TestSaveCategory::test_ensures_category_exists PASSED [ 64%]
+app/tests/test_repository.py::TestSaveCategory::test_does_not_duplicate_category PASSED [ 67%]
+app/tests/test_repository.py::TestSaveBulkCategory::test_updates_matching_transactions PASSED [ 70%]
+app/tests/test_repository.py::TestSaveBulkCategory::test_saves_categorization_rule PASSED [ 74%]
+app/tests/test_repository.py::TestSaveBulkCategory::test_returns_zero_when_no_matches PASSED [ 77%]
+app/tests/test_repository.py::TestSaveBulkCategory::test_idempotent_rule_creation PASSED [ 80%]
+app/tests/test_repository.py::TestApplyRulesToTransaction::test_returns_true_when_rule_matches PASSED [ 83%]
+app/tests/test_repository.py::TestApplyRulesToTransaction::test_returns_false_when_no_rule_matches PASSED [ 87%]
+app/tests/test_repository.py::TestApplyRulesToTransaction::test_applies_first_matching_rule PASSED [ 90%]
+app/tests/test_repository.py::TestGetMerchantMatchCount::test_counts_uncategorized_matches PASSED [ 93%]
+app/tests/test_repository.py::TestGetMerchantMatchCount::test_returns_zero_when_no_match PASSED [ 96%]
+app/tests/test_repository.py::TestGetMerchantMatchCount::test_case_insensitive_pattern PASSED [100%]
+
+============================== 31 passed in 0.44s ==============================
