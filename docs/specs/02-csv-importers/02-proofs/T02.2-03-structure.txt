@@ -1,0 +1,17 @@
+Type: cli
+Command: python -c "from app.parsers.base import BaseParser; from app.models.transaction import Transaction; import inspect; print('BaseParser members:'); print('  FORMAT_NAME:', repr(BaseParser.FORMAT_NAME)); print('  REQUIRED_COLUMNS:', repr(BaseParser.REQUIRED_COLUMNS)); print('  Methods:'); [print(f'    {name}') for name, _ in inspect.getmembers(BaseParser, predicate=lambda m: (inspect.ismethod(m) or inspect.isfunction(m)) and not m.__name__.startswith('_'))]; print(); print('Transaction dataclass:'); print('  Fields:', [f.name for f in Transaction.__dataclass_fields__.values()])"
+Expected: BaseParser has FORMAT_NAME, REQUIRED_COLUMNS, can_parse, and parse members. Transaction has all required fields.
+Timestamp: 2026-03-11T00:00:00Z
+
+Output:
+BaseParser members:
+  FORMAT_NAME: ''
+  REQUIRED_COLUMNS: []
+  Methods:
+    can_parse
+    parse
+
+Transaction dataclass:
+  Fields: ['id', 'date', 'description', 'amount', 'raw_category', 'user_category', 'source_file', 'bank_format']
+
+Status: PASS

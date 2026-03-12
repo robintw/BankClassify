@@ -1,0 +1,12 @@
+Type: cli
+Command: python -c "from app.parsers.base import BaseParser; from app.parsers.parse_utils import parse_amount, parse_date; from app.models.transaction import Transaction; print('All imports successful'); print('BaseParser.FORMAT_NAME:', repr(BaseParser.FORMAT_NAME)); print('parse_amount(\"$1,234.56\"):', parse_amount('$1,234.56')); print('parse_date(\"2024-01-15\"):', parse_date('2024-01-15'))"
+Expected: All modules import successfully and functions work correctly
+Timestamp: 2026-03-11T00:00:00Z
+
+Output:
+All imports successful
+BaseParser.FORMAT_NAME: ''
+parse_amount("$1,234.56"): 1234.56
+parse_date("2024-01-15"): 2024-01-15
+
+Status: PASS

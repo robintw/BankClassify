@@ -1,0 +1,48 @@
+Type: test
+Command: python -m pytest app/tests/test_parse_utils.py app/tests/test_base_parser.py -v --tb=short
+Expected: All tests pass (33 passed)
+Timestamp: 2026-03-11T00:00:00Z
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collecting ... collected 33 items
+
+app/tests/test_parse_utils.py::TestParseAmount::test_simple_integer PASSED [  3%]
+app/tests/test_parse_utils.py::TestParseAmount::test_decimal_number PASSED [  6%]
+app/tests/test_parse_utils.py::TestParseAmount::test_dollar_sign PASSED  [  9%]
+app/tests/test_parse_utils.py::TestParseAmount::test_negative_amount PASSED [ 12%]
+app/tests/test_parse_utils.py::TestParseAmount::test_comma_separator PASSED [ 15%]
+app/tests/test_parse_utils.py::TestParseAmount::test_dollar_and_comma PASSED [ 18%]
+app/tests/test_parse_utils.py::TestParseAmount::test_whitespace_handling PASSED [ 21%]
+app/tests/test_parse_utils.py::TestParseAmount::test_non_string_input PASSED [ 24%]
+app/tests/test_parse_utils.py::TestParseAmount::test_large_amount PASSED [ 27%]
+app/tests/test_parse_utils.py::TestParseAmount::test_zero PASSED [ 30%]
+app/tests/test_parse_utils.py::TestParseDate::test_iso_format_yyyy_mm_dd PASSED [ 33%]
+app/tests/test_parse_utils.py::TestParseDate::test_dd_mm_yyyy_format PASSED [ 36%]
+app/tests/test_parse_utils.py::TestParseDate::test_mm_dd_yyyy_format PASSED [ 39%]
+app/tests/test_parse_utils.py::TestParseDate::test_dd_mon_yyyy_format PASSED [ 42%]
+app/tests/test_parse_utils.py::TestParseDate::test_dd_mon_yyyy_with_3_letter_month PASSED [ 45%]
+app/tests/test_parse_utils.py::TestParseDate::test_dd_mm_yyyy_with_dash PASSED [ 48%]
+app/tests/test_parse_utils.py::TestParseDate::test_mm_dd_yyyy_with_dash PASSED [ 51%]
+app/tests/test_parse_utils.py::TestParseDate::test_whitespace_handling PASSED [ 54%]
+app/tests/test_parse_utils.py::TestParseDate::test_non_string_input PASSED [ 57%]
+app/tests/test_parse_utils.py::TestParseDate::test_invalid_date_string PASSED [ 60%]
+app/tests/test_parse_utils.py::TestParseDate::test_invalid_date_value PASSED [ 63%]
+app/tests/test_parse_utils.py::TestParseDate::test_leap_year_date PASSED [ 66%]
+app/tests/test_parse_utils.py::TestParseDate::test_various_valid_dates PASSED [ 69%]
+app/tests/test_base_parser.py::TestBaseParser::test_format_name_attribute PASSED [ 72%]
+app/tests/test_base_parser.py::TestBaseParser::test_required_columns_attribute PASSED [ 75%]
+app/tests/test_base_parser.py::TestBaseParser::test_can_parse_all_columns_present PASSED [ 78%]
+app/tests/test_base_parser.py::TestBaseParser::test_can_parse_exact_columns PASSED [ 81%]
+app/tests/test_base_parser.py::TestBaseParser::test_can_parse_missing_column PASSED [ 84%]
+app/tests/test_base_parser.py::TestBaseParser::test_can_parse_empty_headers PASSED [ 87%]
+app/tests/test_base_parser.py::TestBaseParser::test_can_parse_case_sensitive PASSED [ 90%]
+app/tests/test_base_parser.py::TestBaseParser::test_parse_returns_list_of_transactions PASSED [ 93%]
+app/tests/test_base_parser.py::TestBaseParser::test_abstract_parser_cannot_instantiate PASSED [ 96%]
+app/tests/test_base_parser.py::TestBaseParser::test_concrete_parser_can_instantiate PASSED [100%]
+
+============================== 33 passed in 0.40s ==============================
+
+Status: PASS
