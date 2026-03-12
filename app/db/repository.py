@@ -358,3 +358,97 @@ def get_merchant_match_count(conn: sqlite3.Connection, pattern: str) -> int:
         (f"%{pattern}%",),
     )
     return cursor.fetchone()[0]
+
+
+def get_spend_by_category(
+    conn: sqlite3.Connection,
+    start_date: str,
+    end_date: str,
+) -> pd.DataFrame:
+    """
+    Returns DataFrame: category, total_amount, transaction_count, pct_of_total.
+    Only includes rows where user_category IS NOT NULL and amount < 0 (expenses).
+
+    Args:
+        conn: SQLite database connection
+        start_date: Start date (ISO format YYYY-MM-DD)
+        end_date: End date (ISO format YYYY-MM-DD)
+
+    Returns:
+        DataFrame with columns: category, total_amount, transaction_count, pct_of_total
+    """
+    query = """
+        SELECT
+            user_category as category,
+            SUM(amount) as total_amount,
+            COUNT(*) as transaction_count
+        FROM transactions
+        WHERE user_category IS NOT NULL
+          AND amount < 0
+          AND date >= ?
+          AND date <= ?
+        GROUP BY user_category
+        ORDER BY total_amount ASC
+    """
+    df = pd.read_sql_query(query, conn, params=(start_date, end_date))
+
+    if df.empty:
+        df['pct_of_total'] = []
+        return df
+
+    total = df['total_amount'].sum()
+    df['pct_of_total'] = (df['total_amount'] / total * 100).round(2)
+
+    return df
+
+
+def get_transactions_for_category(
+    conn: sqlite3.Connection,
+    category: str,
+    start_date: str,
+    end_date: str,
+) -> pd.DataFrame:
+    """
+    Returns all transactions for the given category in the date range.
+
+    Args:
+        conn: SQLite database connection
+        category: Category name to filter by
+        start_date: Start date (ISO format YYYY-MM-DD)
+        end_date: End date (ISO format YYYY-MM-DD)
+
+    Returns:
+        DataFrame with all transactions for the given category
+    """
+    query = """
+        SELECT id, date, description, amount, raw_category, user_category,
+               source_file, bank_format, imported_at
+        FROM transactions
+        WHERE user_category = ?
+          AND date >= ?
+          AND date <= ?
+        ORDER BY date DESC
+    """
+    return pd.read_sql_query(query, conn, params=(category, start_date, end_date))
+
+
+def get_date_range(conn: sqlite3.Connection) -> tuple[str, str]:
+    """
+    Returns (min_date, max_date) of all transactions in DB.
+
+    Args:
+        conn: SQLite database connection
+
+    Returns:
+        Tuple of (min_date, max_date) as ISO format strings (YYYY-MM-DD)
+        Returns ("", "") if no transactions exist
+    """
+    cursor = conn.execute(
+        "SELECT MIN(date), MAX(date) FROM transactions"
+    )
+    row = cursor.fetchone()
+
+    if row[0] is None or row[1] is None:
+        return ("", "")
+
+    return (row[0], row[1])

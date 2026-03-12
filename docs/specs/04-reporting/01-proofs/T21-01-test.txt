@@ -1,0 +1,40 @@
+Proof: Reporting Repository Tests
+Type: test
+Command: python -m pytest app/tests/test_reporting.py -v
+Expected: All 11 tests pass (4 required tests + additional comprehensive tests)
+Timestamp: 2026-03-11T00:00:00Z
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- /opt/homebrew/opt/python@3.12/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collecting ... collected 11 items
+
+app/tests/test_reporting.py::TestGetSpendByCategory::test_spend_by_category_sums_correctly PASSED [  9%]
+app/tests/test_reporting.py::TestGetSpendByCategory::test_only_expenses_included PASSED [ 18%]
+app/tests/test_reporting.py::TestGetSpendByCategory::test_date_range_filter_works PASSED [ 27%]
+app/tests/test_reporting.py::TestGetSpendByCategory::test_pct_adds_to_100 PASSED [ 36%]
+app/tests/test_reporting.py::TestGetTransactionsForCategory::test_returns_all_transactions_for_category PASSED [ 45%]
+app/tests/test_reporting.py::TestGetTransactionsForCategory::test_filters_by_category_exactly PASSED [ 54%]
+app/tests/test_reporting.py::TestGetTransactionsForCategory::test_respects_date_range PASSED [ 63%]
+app/tests/test_reporting.py::TestGetTransactionsForCategory::test_returns_empty_for_nonexistent_category PASSED [ 72%]
+app/tests/test_reporting.py::TestGetDateRange::test_date_range_returns_correct_bounds PASSED [ 81%]
+app/tests/test_reporting.py::TestGetDateRange::test_date_range_is_string_tuple PASSED [ 90%]
+app/tests/test_reporting.py::TestGetDateRange::test_date_range_empty_database PASSED [100%]
+
+============================== 11 passed in 0.21s ==============================
+
+Status: PASS
+
+Coverage:
+1. test_spend_by_category_sums_correctly - validates aggregate spending by category
+2. test_only_expenses_included - validates only negative amounts included
+3. test_date_range_filter_works - validates date range filtering
+4. test_pct_adds_to_100 - validates percentage calculation sums to 100%
+5. test_returns_all_transactions_for_category - validates transaction retrieval
+6. test_filters_by_category_exactly - validates category filtering
+7. test_respects_date_range - validates date filtering on transactions
+8. test_returns_empty_for_nonexistent_category - validates empty result handling
+9. test_date_range_returns_correct_bounds - validates min/max date retrieval
+10. test_date_range_is_string_tuple - validates return type
+11. test_date_range_empty_database - validates empty database handling
