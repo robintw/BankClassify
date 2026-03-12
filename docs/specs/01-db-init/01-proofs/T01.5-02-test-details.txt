@@ -1,0 +1,31 @@
+Type: test
+Command: python -m pytest app/tests/test_db_init.py::TestDBInitialization -v --tb=short
+Expected: All 4 required smoke tests pass
+Timestamp: 2026-03-11T22:45:00Z
+
+Test Coverage:
+1. test_db_creates_all_tables - Verifies all 4 database tables are created (transactions, categories, categorization_rules, import_runs)
+2. test_db_idempotent - Confirms that calling init_db() twice does not raise errors
+3. test_transaction_model_hash_field - Validates that Transaction dataclass has id field for hash-based deduplication
+4. test_connection_returns_row_factory - Verifies that get_connection() returns connection with sqlite3.Row factory set
+
+Fixture Verification:
+- conftest.py db_conn fixture successfully creates temporary test database
+- Fixture properly initializes database schema using init_db()
+- Fixture returns sqlite3.Connection with Row factory configured
+- Fixture properly cleans up connection after test completes
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- /opt/homebrew/opt/python@3.12/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collecting ... collected 4 items
+
+app/tests/test_db_init.py::TestDBInitialization::test_db_creates_all_tables PASSED [ 25%]
+app/tests/test_db_init.py::TestDBInitialization::test_db_idempotent PASSED [ 50%]
+app/tests/test_db_init.py::TestDBInitialization::test_transaction_model_hash_field PASSED [ 75%]
+app/tests/test_db_init.py::TestDBInitialization::test_connection_returns_row_factory PASSED [100%]
+
+============================== 4 passed in 0.01s ===============================
+
+Status: PASS

@@ -1,0 +1,19 @@
+Type: test
+Command: python -m pytest app/tests/test_db_init.py -v
+Expected: All 4 tests pass
+Timestamp: 2026-03-11T22:45:00Z
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- /opt/homebrew/opt/python@3.12/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collecting ... collected 4 items
+
+app/tests/test_db_init.py::TestDBInitialization::test_db_creates_all_tables PASSED [ 25%]
+app/tests/test_db_init.py::TestDBInitialization::test_db_idempotent PASSED [ 50%]
+app/tests/test_db_init.py::TestDBInitialization::test_transaction_model_hash_field PASSED [ 75%]
+app/tests/test_db_init.py::TestDBInitialization::test_connection_returns_row_factory PASSED [100%]
+
+============================== 4 passed in 0.01s ===============================
+
+Status: PASS
