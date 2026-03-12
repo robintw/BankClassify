@@ -1,0 +1,19 @@
+Testing imports from app.models...
+Transaction: Transaction
+Category: Category
+CategorizationRule: CategorizationRule
+
+Verifying schema alignment:
+Transaction fields: id, date, description, amount, raw_category, user_category, source_file, bank_format
+✓ Transaction fields match schema: ['amount', 'bank_format', 'date', 'description', 'id', 'raw_category', 'source_file', 'user_category']
+
+Category fields: name, parent_name
+✓ Category fields match schema: ['name', 'parent_name']
+
+CategorizationRule fields: pattern, category, id
+✓ CategorizationRule fields match schema: ['category', 'id', 'pattern']
+
+Testing integration with BaseParser...
+✓ BaseParser imports Transaction: app.parsers.base
+
+All integration tests passed!

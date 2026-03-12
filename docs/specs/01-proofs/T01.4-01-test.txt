@@ -1,0 +1,16 @@
+Type: test
+Command: python dataclass instantiation and validation tests
+Expected: All dataclass models (Transaction, Category, CategorizationRule) instantiate correctly with proper field validation
+Timestamp: 2026-03-11T22:35:00Z
+
+PASS: Transaction with all fields
+PASS: Transaction with minimal fields
+PASS: Category without parent
+PASS: Category with parent
+PASS: CategorizationRule with ID
+PASS: CategorizationRule without ID
+PASS: Category equality works
+
+All dataclass tests passed!
+
+Status: PASS
