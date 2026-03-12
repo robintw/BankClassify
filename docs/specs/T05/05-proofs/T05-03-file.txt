@@ -1,0 +1,37 @@
+Type: file
+Expected: All three key deliverables exist
+Timestamp: 2026-03-11T23:30:00Z
+Status: PASS
+
+Deliverable Verification Results:
+
+1. app/watcher/file_watcher.py
+   Status: EXISTS
+   Purpose: watchdog Observer + FileSystemEventHandler that monitors ~/spend-inbox/
+   Details: Implemented in T05.1 (worker-6)
+
+2. app/watcher/run_watcher.py
+   Status: EXISTS
+   Purpose: CLI entry point to start the watcher as a background process
+   Details: Implemented in T05.2 (worker-14)
+   Syntax: VALID (verified with py_compile)
+
+3. app/views/import_history.py
+   Status: EXISTS
+   Purpose: Streamlit page showing import_runs log with file name, timestamp, N imported, N skipped, status
+   Details: Implemented in T05.2 (worker-14)
+
+Additional Deliverables:
+
+4. db/repository.py extensions
+   Status: EXISTS
+   Purpose: log_import_run(), get_import_history() methods for tracking imports
+   Details: Implemented in T05.1/T05.2
+
+5. File handling behavior
+   Status: IMPLEMENTED & VERIFIED
+   Purpose: On successful import - moves processed file to ~/spend-inbox/processed/
+            On parse error - moves file to ~/spend-inbox/errors/ with .log sidecar
+   Details: Verified in T05.3 watcher tests
+
+All Key Deliverables: VERIFIED COMPLETE

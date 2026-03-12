@@ -1,0 +1,21 @@
+Type: test
+Command: python -m pytest app/tests/test_watcher.py -v
+Expected: All 7 watcher tests pass
+Timestamp: 2026-03-11T23:30:00Z
+Status: PASS
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- /opt/homebrew/opt/python@3.12/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collecting ... collected 7 items
+
+app/tests/test_watcher.py::TestCSVImportHandler::test_csv_handler_imports_visa PASSED [ 14%]
+app/tests/test_watcher.py::TestCSVImportHandler::test_csv_handler_imports_amex PASSED [ 28%]
+app/tests/test_watcher.py::TestCSVImportHandler::test_bad_file_goes_to_errors PASSED [ 42%]
+app/tests/test_watcher.py::TestCSVImportHandler::test_dedup_on_double_watch PASSED [ 57%]
+app/tests/test_watcher.py::TestCSVImportHandler::test_handler_creates_subdirectories PASSED [ 71%]
+app/tests/test_watcher.py::TestCSVImportHandler::test_non_csv_files_ignored PASSED [ 85%]
+app/tests/test_watcher.py::TestCSVImportHandler::test_directories_ignored PASSED [100%]
+
+============================== 7 passed in 0.45s ===============================

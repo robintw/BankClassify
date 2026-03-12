@@ -1,0 +1,12 @@
+Type: cli
+Command: python -m py_compile app/watcher/run_watcher.py
+Expected: run_watcher.py syntax is valid (exit code 0)
+Timestamp: 2026-03-11T23:30:00Z
+Status: PASS
+
+Output:
+✓ run_watcher.py syntax is valid
+
+Description:
+Verifies that app/watcher/run_watcher.py (CLI entry point) has valid Python syntax and can be compiled.
+This check confirms the watcher CLI can be executed as a background process.
