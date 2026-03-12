@@ -1,0 +1,46 @@
+TYPE: test
+COMMAND: SQLite schema constraint validation (PRIMARY KEY, UNIQUE, NOT NULL, DEFAULT)
+EXPECTED: All constraints enforced correctly
+TIMESTAMP: 2026-03-11T22:30:29.182972
+======================================================================
+
+[TEST 1] transactions.id PRIMARY KEY
+----------------------------------------------------------------------
+PASS: Duplicate PRIMARY KEY correctly rejected
+  Error: UNIQUE constraint failed: transactions.id
+
+[TEST 2] NOT NULL constraints on required columns
+----------------------------------------------------------------------
+PASS: NULL values correctly rejected on NOT NULL columns
+  Error (date): NOT NULL constraint failed: transactions.date
+
+[TEST 3] categories.name PRIMARY KEY
+----------------------------------------------------------------------
+PASS: Duplicate category name correctly rejected
+  Error: UNIQUE constraint failed: categories.name
+
+[TEST 4] categorization_rules UNIQUE(pattern, category)
+----------------------------------------------------------------------
+PASS: UNIQUE constraint correctly enforced
+  Error: UNIQUE constraint failed: categorization_rules.pattern, categorization_rules.category
+
+[TEST 5] DEFAULT column values
+----------------------------------------------------------------------
+PASS: DEFAULT values correctly applied
+  import_runs.status default: 'ok'
+  transactions.imported_at default: '2026-03-12 05:30:29'
+
+[TEST 6] Column type handling
+----------------------------------------------------------------------
+PASS: Column types correctly stored
+  id type: text
+  amount type: real
+  NULL value handled: True
+
+======================================================================
+CONSTRAINT TEST SUMMARY:
+  PASSED: 6
+  FAILED: 0
+
+OVERALL STATUS: PASS
+All constraints validated successfully

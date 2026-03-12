@@ -1,0 +1,62 @@
+TYPE: test
+COMMAND: SQLite schema validation - CREATE TABLE statements
+EXPECTED: Schema parses without errors, creates 4 tables with correct columns
+TIMESTAMP: 2026-03-11T22:28:30.456966
+======================================================================
+
+TABLE STRUCTURE VERIFICATION:
+----------------------------------------------------------------------
+
+categories: [PASS]
+  Columns found: 3
+    - created_at (TEXT)
+    - name (TEXT)
+    - parent_name (TEXT)
+
+categorization_rules: [PASS]
+  Columns found: 4
+    - category (TEXT)
+    - created_at (TEXT)
+    - id (INTEGER)
+    - pattern (TEXT)
+
+import_runs: [PASS]
+  Columns found: 8
+    - bank_format (TEXT)
+    - error_message (TEXT)
+    - filename (TEXT)
+    - id (INTEGER)
+    - imported_at (TEXT)
+    - rows_imported (INTEGER)
+    - rows_skipped (INTEGER)
+    - status (TEXT)
+
+transactions: [PASS]
+  Columns found: 9
+    - amount (REAL)
+    - bank_format (TEXT)
+    - date (TEXT)
+    - description (TEXT)
+    - id (TEXT)
+    - imported_at (TEXT)
+    - raw_category (TEXT)
+    - source_file (TEXT)
+    - user_category (TEXT)
+
+
+INSERT OPERATION VERIFICATION:
+----------------------------------------------------------------------
+
+Sample INSERT test [PASS]:
+  transactions: 1 row(s)
+  categories: 1 row(s)
+  categorization_rules: 1 row(s)
+  import_runs: 1 row(s)
+
+======================================================================
+OVERALL STATUS: PASS
+
+Schema successfully validates:
+  ✓ All 4 tables created
+  ✓ All required columns present
+  ✓ INSERT operations work correctly
