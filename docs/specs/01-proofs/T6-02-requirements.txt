@@ -1,0 +1,16 @@
+Type: file
+Test: Verify requirements.txt has correct dependencies
+Command: cat requirements.txt
+Expected: streamlit>=1.35, pandas>=2.0, watchdog>=4.0, plotly>=5.0, pytest>=8.0
+Timestamp: 2026-03-11T21:30:00Z
+
+Output:
+streamlit>=1.35
+pandas>=2.0
+watchdog>=4.0
+plotly>=5.0
+pytest>=8.0
+
+Status: PASS
+
+All required package versions with minimum version constraints are present.

@@ -1,0 +1,12 @@
+Type: file
+Test: Verify .gitignore includes spend.db entry
+Command: grep "spend.db" .gitignore
+Expected: spend.db entry present in .gitignore
+Timestamp: 2026-03-11T21:30:00Z
+
+Output:
+spend.db
+
+Status: PASS
+
+The spend.db entry has been added to .gitignore for database exclusion.
