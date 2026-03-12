@@ -1,0 +1,15 @@
+============================================================
+PROOF: Database Initialization Module Import Test
+============================================================
+Timestamp: 2026-03-11T22:34:30.052368
+
+RESULT: PASS
+
+Successfully imported:
+  - init_db function
+  - get_connection function
+  - DB_PATH constant
+  - SCHEMA_PATH constant
+
+DB_PATH resolves to: /Users/mackh/Sites/spend-classifier/BankClassify/app/spend.db
+SCHEMA_PATH resolves to: /Users/mackh/Sites/spend-classifier/BankClassify/app/db/schema.sql

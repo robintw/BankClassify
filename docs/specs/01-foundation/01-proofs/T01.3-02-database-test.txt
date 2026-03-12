@@ -1,0 +1,34 @@
+============================================================
+PROOF: Database Initialization and Schema Test
+============================================================
+Timestamp: 2026-03-11T22:34:47.205090
+
+Testing with temporary database: /var/folders/bc/kzwt_1n135d62svpb7vy029h0000gn/T/tmpx7bjq6im/test.db
+
+✓ Database initialized successfully
+✓ Found 4/4 required tables:
+  ✓ categories
+  ✓ categorization_rules
+  ✓ import_runs
+  ✓ transactions
+
+✓ Transactions table has 9/9 required columns:
+  ✓ id
+  ✓ date
+  ✓ description
+  ✓ amount
+  ✓ raw_category
+  ✓ user_category
+  ✓ source_file
+  ✓ bank_format
+  ✓ imported_at
+
+✓ Testing row_factory (dict-like access):
+  ✓ Can access row as dict: row['name'] = Test Category
+
+RESULT: PASS
+
+All database initialization checks passed:
+  - All required tables created
+  - All required columns present
+  - Row factory enabled for dict-like access
