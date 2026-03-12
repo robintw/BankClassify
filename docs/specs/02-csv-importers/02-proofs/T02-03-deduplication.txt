@@ -1,0 +1,49 @@
+# T02 Parent Task - Deduplication Feature Verification
+Type: functional_test
+Command: python -m pytest app/tests/test_repository.py::TestInsertTransactions -v
+Expected: Deduplication via hash works correctly (INSERT OR IGNORE)
+Timestamp: 2026-03-11T22:58:00Z
+
+## Deduplication Test Results
+
+Test 1: test_insert_new_transactions
+- Description: Insert new transactions into empty database
+- Expected: All transactions inserted successfully
+- Result: PASS
+
+Test 2: test_insert_duplicate_transactions
+- Description: Attempt to re-import same transactions
+- Expected: Duplicate detection prevents re-insertion
+- Logic: Uses transaction hash to identify duplicates
+- Result: PASS
+
+Test 3: test_insert_mixed_new_and_duplicates
+- Description: Mix of new and duplicate transactions
+- Expected: Only new transactions inserted, duplicates skipped
+- Result: PASS
+
+## Deduplication Mechanism
+
+1. Hash Generation (hash_util.py):
+   - Input: date, description, amount
+   - Process: Normalize and concatenate with pipe separators
+   - Output: SHA256 hex digest used as transaction ID
+
+2. Database Constraint:
+   - Primary key: transaction.id (the hash)
+   - Insert strategy: INSERT OR IGNORE
+   - Effect: Duplicate hashes automatically rejected
+
+3. Insertion Method (repository.py):
+   - Returns: (inserted_count, skipped_count) tuple
+   - Tracks: Which transactions were new vs. duplicates
+   - Post-insert: Applies categorization rules to new txns
+
+## Testing Coverage
+
+All 3 deduplication tests pass, confirming:
+- New transactions successfully inserted
+- Duplicate detection working
+- Mixed batches handled correctly
+
+Status: PASS - Deduplication feature fully verified

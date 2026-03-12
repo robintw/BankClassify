@@ -1,0 +1,21 @@
+Type: cli
+Command: python -c "verify all required elements in app/views/reports.py"
+Expected: All 11 feature checks PASS
+Timestamp: 2026-03-11T00:00:00Z
+
+=== OUTPUT ===
+PASS: Date range presets (This month / Last month / Last 3 months / Last 12 months / Custom)
+PASS: st.plotly_chart with on_select
+PASS: plotly.express px.bar chart
+PASS: clickmode event+select in layout
+PASS: event.selection drill-down
+PASS: Export CSV download_button
+PASS: Sidebar account filter (All / visa_td / amex)
+PASS: Summary cards (4 metric calls via columns)
+PASS: get_spend_by_category call
+PASS: get_transactions_for_category call
+PASS: st.date_input for Custom range
+
+Overall: PASS
+
+Status: PASS

@@ -1,0 +1,9 @@
+Type: file
+Command: python -c "import ast; ast.parse(open('app/views/reports.py').read()); print('Syntax OK')"
+Expected: Syntax OK
+Timestamp: 2026-03-11T00:00:00Z
+
+=== OUTPUT ===
+Syntax OK
+
+Status: PASS
