@@ -1,0 +1,9 @@
+Type: cli
+Command: python -m py_compile app/views/reports.py
+Expected: No syntax errors (exit code 0)
+Timestamp: 2026-03-11T00:00:00Z
+
+(No output - successful compilation)
+
+Status: PASS
+Summary: reports.py has valid Python syntax with no errors.
