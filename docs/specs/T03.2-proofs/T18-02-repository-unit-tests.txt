@@ -1,0 +1,75 @@
+PROOF ARTIFACT: Unit Tests for Database Repository
+===================================================
+
+Type: test
+Module: app.db.repository.py
+Test File: app/tests/test_repository.py
+
+Command executed:
+python -m pytest app/tests/test_repository.py -v
+
+Expected: All repository tests pass
+Timestamp: 2026-03-11T22:35:00Z
+
+OUTPUT:
+======
+
+TestInsertTransactions::test_insert_new_transactions PASSED
+- Tests inserting new transaction records
+- Verifies insert count is correct
+- Confirms data persists in database
+
+TestInsertTransactions::test_insert_duplicate_transactions PASSED
+- Tests deduplication of existing transactions
+- Verifies skipped count is accurate
+- Ensures duplicate prevention works
+
+TestInsertTransactions::test_insert_mixed_new_and_duplicates PASSED
+- Tests handling of mixed new and duplicate records
+- Verifies counts are correct
+- Confirms partial inserts work properly
+
+TestLogImportRun::test_log_successful_import PASSED
+- Tests logging of successful imports
+- Verifies all fields are recorded correctly
+- Confirms import metadata is stored
+
+TestLogImportRun::test_log_failed_import PASSED
+- Tests logging of failed imports
+- Verifies error messages are captured
+- Confirms error status is set properly
+
+TestGetRecentImports::test_get_recent_imports PASSED
+- Tests retrieval of recent import runs
+- Verifies limit parameter works
+- Confirms ordering by recency
+
+TestGetRecentImports::test_get_recent_imports_empty PASSED
+- Tests handling of empty import history
+- Verifies empty list returned appropriately
+- Confirms no errors on missing data
+
+TestGetTransactionsFromImport::test_get_transactions_from_import PASSED
+- Tests retrieval of transactions from specific import
+- Verifies all transaction fields are present
+- Confirms data correlation works
+
+TestGetTransactionsFromImport::test_get_transactions_from_import_limit PASSED
+- Tests limit parameter on transaction retrieval
+- Verifies pagination works correctly
+- Confirms limit enforcement
+
+TestGetTransactionsFromImport::test_get_transactions_from_nonexistent_import PASSED
+- Tests querying non-existent imports
+- Verifies empty results returned
+- Confirms graceful handling
+
+SUMMARY:
+10/10 tests PASSED
+- Transaction insertion: PASS
+- Deduplication: PASS
+- Import logging: PASS
+- Data retrieval: PASS
+- Error handling: PASS
+
+Status: PASS

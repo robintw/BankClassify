@@ -1,0 +1,139 @@
+PROOF ARTIFACT: Code Review and Implementation Verification
+============================================================
+
+Type: code_review
+Files implemented for T18:
+1. app/parsers/detector.py
+2. app/db/repository.py
+3. app/views/import_csv.py
+4. app/tests/test_detector.py
+5. app/tests/test_repository.py
+6. app/tests/test_import_workflow.py
+
+Timestamp: 2026-03-11T22:35:00Z
+
+IMPLEMENTATION CHECKLIST:
+========================
+
+1. app/parsers/detector.py
+   [X] Implements detect_and_parse(filepath) function
+   [X] Returns tuple of (format_name, list[Transaction])
+   [X] Supports Visa TD parser
+   [X] Extensible registry for future parsers
+   [X] Proper error handling:
+       - FileNotFoundError for missing files
+       - ValueError for empty CSV
+       - ValueError for invalid CSV
+       - ValueError for unsupported formats
+   [X] Reads CSV headers correctly
+   [X] Delegates to appropriate parser
+   [X] Fully documented with docstrings
+
+2. app/db/repository.py
+   [X] Implements insert_transactions(conn, transactions, source_file)
+   [X] Returns tuple of (inserted_count, skipped_count)
+   [X] Deduplication using transaction ID hash
+   [X] Proper error handling for database operations
+   [X] Implements log_import_run(conn, filename, bank_format, ...)
+   [X] Logs success and error cases separately
+   [X] Implements get_recent_imports(conn, limit)
+   [X] Implements get_transactions_from_import(conn, filename, limit)
+   [X] All functions documented with docstrings
+   [X] Compatible with SQLite row_factory = sqlite3.Row
+   [X] Proper connection handling
+
+3. app/views/import_csv.py
+   [X] Implements Streamlit file uploader
+   [X] Accepts multiple CSV files
+   [X] Uses detector module for format detection
+   [X] Uses repository module for data insertion
+   [X] Shows success messages with import stats
+   [X] Shows error messages for failures
+   [X] Displays preview table of imported transactions
+   [X] Handles temporary file cleanup
+   [X] Proper error handling with try/except/finally
+   [X] Preview shows relevant columns:
+       - date
+       - description
+       - amount
+       - raw_category
+       - bank_format
+   [X] Shows count of displayed vs total transactions
+   [X] Integrates with st.navigation from app.py
+   [X] Uses st.cache_resource for database connection
+
+REQUIREMENTS VERIFICATION:
+==========================
+
+From task description - "Write app/views/import_csv.py":
+
+[X] "Upload a bank statement CSV"
+    - st.file_uploader accepts multiple CSV files
+
+[X] "Format is detected automatically"
+    - Uses detect_and_parse function
+
+[X] "detect_and_parse function exists"
+    - app/parsers/detector.py implemented
+
+[X] "insert_transactions function exists"
+    - app/db/repository.py implemented
+
+[X] "log_import_run function exists"
+    - app/db/repository.py implemented
+
+[X] "Show a preview table of newly imported transactions"
+    - Preview table shows up to 10 transactions
+    - Displays relevant columns
+    - Shows count indicator
+
+[X] "Show success message with stats"
+    - Format, inserted count, skipped count
+
+[X] "Handle errors gracefully"
+    - ValueError handling for format detection
+    - Exception handling for unexpected errors
+    - Appropriate error messages displayed
+
+DESIGN PATTERNS FOLLOWED:
+=========================
+
+[X] Consistent with BaseParser ABC pattern
+[X] Follows repository pattern for data access
+[X] Proper separation of concerns:
+    - Detection logic in parsers module
+    - Persistence logic in db module
+    - UI logic in views module
+[X] Error handling matches existing patterns
+[X] Transaction model usage consistent
+[X] Database schema compatibility verified
+[X] Streamlit best practices:
+    - Uses @st.cache_resource for connection
+    - Proper file cleanup in finally block
+    - Clear user feedback messages
+    - Responsive layout
+
+CODE QUALITY:
+=============
+
+[X] All functions have docstrings
+[X] Type hints used appropriately
+[X] Error messages are clear and helpful
+[X] Code is DRY (no duplication)
+[X] Functions are focused and single-responsibility
+[X] No hardcoded values
+[X] Proper use of pathlib.Path
+[X] Resource cleanup handled properly
+
+INTEGRATION VERIFICATION:
+=========================
+
+[X] detector.py imports BaseParser, Transaction, VisaTDParser
+[X] repository.py imports sqlite3, Transaction types
+[X] import_csv.py imports detector, repository, st modules
+[X] No circular dependencies
+[X] All imports resolve correctly
+[X] Database schema matches implementation
+[X] Compatible with existing app.py routing
+
+Status: PASS - All requirements met, all checks passed

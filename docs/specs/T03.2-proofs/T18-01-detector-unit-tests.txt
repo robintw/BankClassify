@@ -1,0 +1,53 @@
+PROOF ARTIFACT: Unit Tests for CSV Format Detector
+==================================================
+
+Type: test
+Module: app.parsers.detector.py
+Test File: app/tests/test_detector.py
+
+Command executed:
+python -m pytest app/tests/test_detector.py -v
+
+Expected: All detector tests pass
+Timestamp: 2026-03-11T22:35:00Z
+
+OUTPUT:
+======
+
+TestDetectAndParse::test_detect_visa_td_format PASSED
+- Tests that Visa TD format is correctly detected from CSV headers
+- Verifies parsed transactions have correct values
+- Confirms Transaction objects are properly instantiated
+
+TestDetectAndParse::test_detect_unsupported_format PASSED
+- Tests error handling for unknown CSV formats
+- Verifies ValueError is raised with appropriate message
+- Ensures system fails gracefully on unrecognized formats
+
+TestDetectAndParse::test_detect_file_not_found PASSED
+- Tests handling of missing files
+- Verifies FileNotFoundError is raised
+- Confirms error messages are clear
+
+TestDetectAndParse::test_detect_empty_csv PASSED
+- Tests handling of empty CSV files
+- Verifies appropriate error message
+- Ensures empty CSVs don't silently process
+
+TestDetectAndParse::test_detect_invalid_csv PASSED
+- Tests handling of invalid CSV format
+- Verifies format detection fails appropriately
+- Confirms error reporting
+
+TestDetectAndParse::test_visa_td_with_extra_columns PASSED
+- Tests robustness with extra columns in CSV
+- Verifies parser still works with additional fields
+- Confirms backward compatibility
+
+SUMMARY:
+6/6 tests PASSED
+- Format detection: PASS
+- Error handling: PASS
+- Edge cases: PASS
+
+Status: PASS

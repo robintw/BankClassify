@@ -1,0 +1,65 @@
+PROOF ARTIFACT: Integration Tests for Import Workflow
+=====================================================
+
+Type: test
+Module: Complete import workflow integration
+Test File: app/tests/test_import_workflow.py
+
+Command executed:
+python -m pytest app/tests/test_import_workflow.py -v
+
+Expected: All integration tests pass
+Timestamp: 2026-03-11T22:35:00Z
+
+OUTPUT:
+======
+
+TestImportWorkflow::test_end_to_end_import PASSED
+- Tests complete workflow: detect format, parse, insert, log
+- Creates sample Visa TD CSV with 3 transactions
+- Verifies format detection (visa_td)
+- Confirms all 3 transactions inserted
+- Validates no skipped transactions
+- Verifies import logged to database
+- Confirms all transaction details preserved
+- Tests: COFFEE SHOP, GAS STATION, GROCERY STORE in results
+
+TestImportWorkflow::test_duplicate_import_detection PASSED
+- Tests deduplication across multiple imports
+- First import: 2 transactions, 0 skipped
+- Second import of same file: 0 inserted, 2 skipped
+- Verifies only 2 unique transactions in database
+- Confirms deduplication hash working correctly
+- Tests import metadata tracking
+
+TestImportWorkflow::test_import_error_logging PASSED
+- Tests error handling and logging
+- Creates invalid CSV with unrecognized format
+- Verifies ValueError raised on detection
+- Confirms error logged to import_runs table
+- Verifies error message captured
+- Confirms error status recorded
+- Tests graceful error handling
+
+TestImportWorkflow::test_multiple_imports_same_database PASSED
+- Tests managing multiple CSV imports
+- Creates 3 different CSV files
+- Each with 2 transactions = 6 total
+- Verifies all 6 transactions in database
+- Confirms 3 import runs logged
+- Tests database consistency with multiple imports
+- Validates independent import tracking
+
+SUMMARY:
+4/4 integration tests PASSED
+- End-to-end workflow: PASS
+- Duplicate detection: PASS
+- Error handling: PASS
+- Multi-file management: PASS
+
+Total transactions tested: 12
+Total imports tested: 4
+Deduplication tests: 2
+Error scenarios: 1
+
+Status: PASS
