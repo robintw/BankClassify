@@ -12,9 +12,9 @@ from pathlib import Path
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
-from parsers.detector import detect_and_parse
-from db.init_db import get_connection, init_db, DB_PATH
-from db.repository import insert_transactions, log_import_run
+from app.parsers.detector import detect_and_parse
+from app.db.init_db import get_connection, init_db, DB_PATH
+from app.db.repository import insert_transactions, log_import_run
 
 logger = logging.getLogger(__name__)
 
@@ -22,16 +22,18 @@ logger = logging.getLogger(__name__)
 class CSVImportHandler(FileSystemEventHandler):
     """Handles new CSV files dropped into the watched directory."""
 
-    def __init__(self, watch_dir: Path):
+    def __init__(self, watch_dir: Path, db_path=None):
         """
         Initialise the handler and create processed/errors subdirectories.
 
         Args:
             watch_dir: The directory to watch for new CSV files.
+            db_path: Optional custom database path for testing. Uses default if None.
         """
         self.watch_dir = watch_dir
         self.processed_dir = watch_dir / "processed"
         self.errors_dir = watch_dir / "errors"
+        self.db_path = db_path
         self.processed_dir.mkdir(exist_ok=True)
         self.errors_dir.mkdir(exist_ok=True)
 
@@ -52,7 +54,7 @@ class CSVImportHandler(FileSystemEventHandler):
         Args:
             path: Absolute path to the CSV file to process.
         """
-        conn = get_connection()
+        conn = get_connection(self.db_path) if self.db_path else get_connection()
         try:
             fmt, transactions = detect_and_parse(path)
             inserted, skipped = insert_transactions(conn, transactions, path.name)
