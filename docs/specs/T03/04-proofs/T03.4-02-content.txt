@@ -1,0 +1,23 @@
+Type: cli
+Command: python string-presence check on app/views/categorize.py
+Expected: All required identifiers and UI labels present
+Timestamp: 2026-03-11T00:00:00Z
+
+=== OUTPUT ===
+[PASS] save_bulk_category
+[PASS] get_merchant_match_count
+[PASS] save_category
+[PASS] get_uncategorized
+[PASS] get_all_categories
+[PASS] get_cached_connection
+[PASS] data_editor
+[PASS] SelectboxColumn
+[PASS] expander
+[PASS] Apply to all matching
+[PASS] Create Rule
+[PASS] user_category
+
+=== CHECKS ===
+[PASS] All 12 required identifiers/labels present
+
+Status: PASS

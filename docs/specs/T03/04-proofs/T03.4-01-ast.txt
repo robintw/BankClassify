@@ -1,0 +1,18 @@
+Type: cli
+Command: python -c "import ast ... (AST analysis of app/views/categorize.py)"
+Expected: st.data_editor present, SelectboxColumn present, bulk-rule expander present
+Timestamp: 2026-03-11T00:00:00Z
+
+=== OUTPUT ===
+Imports detected: {'get_cached_connection', 'get_merchant_match_count', 'get_all_categories', 'save_bulk_category', 'streamlit', 'pandas', 'get_uncategorized', 'save_category'}
+data_editor calls: 1
+SelectboxColumn references: 1
+expander calls (bulk rule): 1
+
+=== CHECKS ===
+[PASS] st.data_editor present (1 call)
+[PASS] SelectboxColumn present (1 reference)
+[PASS] Bulk rule expander present (1 expander call)
+[PASS] All required imports present: get_cached_connection, get_uncategorized, get_all_categories, save_category, save_bulk_category, get_merchant_match_count
+
+Status: PASS
