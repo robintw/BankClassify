@@ -27,6 +27,7 @@ def main():
         conn = get_cached_connection()
 
         for f in uploaded:
+            tmp_path = None
             with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as tmp:
                 tmp.write(f.read())
                 tmp_path = pathlib.Path(tmp.name)
@@ -86,8 +87,9 @@ def main():
                 st.error(f"**{f.name}**: Unexpected error: {e}")
 
             finally:
-                # Clean up temporary file
-                tmp_path.unlink(missing_ok=True)
+                # Clean up temporary file (guard against NamedTemporaryFile failure)
+                if tmp_path is not None:
+                    tmp_path.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

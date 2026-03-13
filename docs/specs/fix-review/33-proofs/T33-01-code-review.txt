@@ -1,0 +1,53 @@
+Type: file
+Description: Code review verification — tmp_path NameError fix in import_csv.py
+Timestamp: 2026-03-13T00:00:00Z
+Status: PASS
+
+=== ISSUE (ISSUE-3 from review/01-review-spend-classifier.md) ===
+
+File: app/views/import_csv.py:30-90
+Severity: Blocking
+Description: `tmp_path` was assigned inside the `with NamedTemporaryFile(...)` block.
+The `finally` called `tmp_path.unlink()` unconditionally. If `NamedTemporaryFile` raises
+(disk full, permission denied), `tmp_path` is unbound and the `finally` raises `NameError`,
+masking the real exception.
+
+=== FIX APPLIED ===
+
+Before (lines 29-32 original):
+    for f in uploaded:
+        with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as tmp:
+            tmp.write(f.read())
+            tmp_path = pathlib.Path(tmp.name)
+
+        try:
+            ...
+        finally:
+            # Clean up temporary file
+            tmp_path.unlink(missing_ok=True)
+
+After (fixed):
+    for f in uploaded:
+        tmp_path = None
+        with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as tmp:
+            tmp.write(f.read())
+            tmp_path = pathlib.Path(tmp.name)
+
+        try:
+            ...
+        finally:
+            # Clean up temporary file (guard against NamedTemporaryFile failure)
+            if tmp_path is not None:
+                tmp_path.unlink(missing_ok=True)
+
+=== VERIFICATION ===
+
+Two changes made to app/views/import_csv.py:
+1. Line 30 (new): `tmp_path = None` — initializes before the `with` block
+2. Lines 91-92: `if tmp_path is not None:` guard before calling unlink
+
+Fix matches recommended approach from code review:
+"Initialize `tmp_path = None` before the `with` block;
+guard `finally` with `if tmp_path is not None:`."
+
+Result: PASS — fix correctly applied, masking behavior eliminated.

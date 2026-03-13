@@ -1,0 +1,44 @@
+Type: file
+Description: Git diff showing the exact changes made to import_csv.py
+Timestamp: 2026-03-13T00:00:00Z
+Status: PASS
+
+=== GIT DIFF OUTPUT ===
+
+diff --git a/app/views/import_csv.py b/app/views/import_csv.py
+index 50f1310..dfb3d51 100644
+--- a/app/views/import_csv.py
++++ b/app/views/import_csv.py
+@@ -27,6 +27,7 @@ def main():
+         conn = get_cached_connection()
+
+         for f in uploaded:
++            tmp_path = None
+             with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as tmp:
+                 tmp.write(f.read())
+                 tmp_path = pathlib.Path(tmp.name)
+@@ -86,8 +87,9 @@ def main():
+                 st.error(f"**{f.name}**: Unexpected error: {e}")
+
+             finally:
+-                # Clean up temporary file
+-                tmp_path.unlink(missing_ok=True)
++                # Clean up temporary file (guard against NamedTemporaryFile failure)
++                if tmp_path is not None:
++                    tmp_path.unlink(missing_ok=True)
+
+=== ANALYSIS ===
+
+Changes: 3 lines added, 2 lines removed (net +1 line)
+
+Line 30 (added): tmp_path = None
+  - Ensures tmp_path is always bound before the try/finally block
+  - If NamedTemporaryFile raises, tmp_path stays None
+
+Line 91 (added): if tmp_path is not None:
+  - Guards unlink() call against unbound tmp_path scenario
+  - Allows original exception to propagate cleanly without NameError masking
+
+Line 90 (comment updated): clarifies the guard purpose
+
+Result: PASS — minimal, targeted fix with no behavioral change to normal path.
