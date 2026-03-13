@@ -27,46 +27,46 @@ def parse_amount(s: str) -> float:
     return float(s)
 
 
-def parse_date(s: str) -> date:
+def parse_date(s: str, fmt: str = None) -> date:
     """
     Parse a date string and return a date object.
-    Tries multiple common formats:
-    - YYYY-MM-DD (ISO format)
-    - DD/MM/YYYY
-    - MM/DD/YYYY
-    - DD Mon YYYY (e.g., 15 Mar 2024)
 
     Args:
         s: String representation of a date
+        fmt: Optional strptime format string. If provided, only this format is tried,
+             avoiding silent mis-parsing of ambiguous dates (e.g. DD/MM vs MM/DD).
 
     Returns:
         date object
 
     Raises:
-        ValueError: If date cannot be parsed in any known format
+        ValueError: If date cannot be parsed
     """
     if not isinstance(s, str):
         s = str(s).strip()
     else:
         s = s.strip()
 
-    # List of formats to try in order
+    if fmt is not None:
+        return __parse_with_format(s, fmt)
+
+    # Fallback: try common formats in unambiguous-first order
     formats = [
-        "%Y-%m-%d",      # YYYY-MM-DD
+        "%Y-%m-%d",      # YYYY-MM-DD (ISO — unambiguous)
+        "%Y%m%d",        # YYYYMMDD (compact ISO — unambiguous)
+        "%d %b %Y",      # DD Mon YYYY (e.g., 15 Mar 2024 — unambiguous)
         "%d/%m/%Y",      # DD/MM/YYYY
         "%m/%d/%Y",      # MM/DD/YYYY
-        "%d %b %Y",      # DD Mon YYYY (e.g., 15 Mar 2024)
         "%d-%m-%Y",      # DD-MM-YYYY
         "%m-%d-%Y",      # MM-DD-YYYY
     ]
 
-    for fmt in formats:
+    for f in formats:
         try:
-            return date.fromisoformat(s) if fmt == "%Y-%m-%d" and "T" not in s else __parse_with_format(s, fmt)
+            return __parse_with_format(s, f)
         except ValueError:
             continue
 
-    # If we get here, none of the formats worked
     raise ValueError(f"Unable to parse date: {s}")
 
 

@@ -1,4 +1,5 @@
 """Visa TD parser for Canadian Visa/MC format."""
+import math
 from pathlib import Path
 import pandas as pd
 from app.models.transaction import Transaction
@@ -43,10 +44,13 @@ class VisaTDParser(BaseParser):
 
         transactions = []
         for _, row in df.iterrows():
-            txn_date = parse_date(row["Date"])
+            txn_date = parse_date(row["Date"], fmt="%Y-%m-%d")
             description = str(row["Merchant Name"]).strip()
             amount = -parse_amount(row["Amount"])  # charges are expenses (negative)
             txn_id = transaction_hash(txn_date, description, amount)
+
+            mc_raw = row.get("Merchant Category", "")
+            raw_category = "" if (isinstance(mc_raw, float) and math.isnan(mc_raw)) else str(mc_raw).strip()
 
             transactions.append(
                 Transaction(
@@ -54,7 +58,7 @@ class VisaTDParser(BaseParser):
                     date=txn_date,
                     description=description,
                     amount=amount,
-                    raw_category=str(row.get("Merchant Category", "")).strip(),
+                    raw_category=raw_category,
                     source_file=str(filepath.name),
                     bank_format=self.FORMAT_NAME,
                 )
