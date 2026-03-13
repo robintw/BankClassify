@@ -335,6 +335,7 @@ def save_bulk_category(
         UPDATE transactions
         SET user_category = ?
         WHERE description LIKE ? ESCAPE '\\'
+          AND (user_category IS NULL)
         """,
         (category, f"%{escaped}%"),
     )

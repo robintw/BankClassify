@@ -552,6 +552,31 @@ class TestSaveBulkCategory:
         ).fetchone()
         assert row[0] is None
 
+    def test_does_not_overwrite_existing_category(self, temp_db):
+        """Already-categorized transactions must not be overwritten by bulk update."""
+        txns = [
+            _make_txn("t1", "Starbucks Coffee"),          # uncategorized
+            _make_txn("t2", "Starbucks Reserve", user_category="Treat"),  # already set
+        ]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        updated, _ = save_bulk_category(temp_db, "Starbucks", "Coffee")
+
+        # Only t1 should be updated
+        assert updated == 1
+
+        # t2's existing category must be preserved
+        row = temp_db.execute(
+            "SELECT user_category FROM transactions WHERE id = 't2'"
+        ).fetchone()
+        assert row[0] == "Treat"
+
+        # t1 should now have the new category
+        row = temp_db.execute(
+            "SELECT user_category FROM transactions WHERE id = 't1'"
+        ).fetchone()
+        assert row[0] == "Coffee"
+
 
 class TestApplyRulesToTransaction:
     """Tests for apply_rules_to_transaction."""
