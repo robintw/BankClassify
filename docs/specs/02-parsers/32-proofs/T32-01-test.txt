@@ -1,0 +1,36 @@
+Type: test
+Command: python -m pytest app/tests/test_amex_parser.py -v
+Expected: All 21 amex parser tests pass (includes test_parse_skips_empty_amount_rows for whitespace handling)
+Timestamp: 2026-03-13T00:00:00Z
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0
+cachedir: .pytest_cache
+rootdir: /Users/mackh/Sites/spend-classifier/BankClassify
+collected 21 items
+
+app/tests/test_amex_parser.py::TestAmexParser::test_format_name PASSED   [  4%]
+app/tests/test_amex_parser.py::TestAmexParser::test_required_columns PASSED [  9%]
+app/tests/test_amex_parser.py::TestAmexParser::test_can_parse_with_all_required_columns PASSED [ 14%]
+app/tests/test_amex_parser.py::TestAmexParser::test_can_parse_missing_transaction PASSED [ 19%]
+app/tests/test_amex_parser.py::TestAmexParser::test_can_parse_missing_date PASSED [ 23%]
+app/tests/test_amex_parser.py::TestAmexParser::test_can_parse_empty_headers PASSED [ 28%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_sample_csv PASSED [ 33%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_charges_negation PASSED [ 38%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_credits_positive PASSED [ 42%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_description_stripping PASSED [ 47%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_raw_category_stripping PASSED [ 52%]
+app/tests/test_amex_parser.py::TestAmexParser::test_transaction_id_is_generated PASSED [ 57%]
+app/tests/test_amex_parser.py::TestAmexParser::test_transaction_id_deterministic PASSED [ 61%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_missing_required_columns_raises_error PASSED [ 66%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_handles_dd_mm_yyyy_date_format PASSED [ 71%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_returns_transaction_objects PASSED [ 76%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_category_with_subcategory_different PASSED [ 80%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_category_same_as_subcategory PASSED [ 85%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_handles_amount_with_comma PASSED [ 90%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_skips_empty_amount_rows PASSED [ 95%]
+app/tests/test_amex_parser.py::TestAmexParser::test_parse_handles_both_charges_and_credits_present PASSED [100%]
+
+============================== 21 passed in 0.26s ==============================
+
+Status: PASS

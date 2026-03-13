@@ -51,9 +51,9 @@ class AmexParser(BaseParser):
             charges = str(row.get("Charges $", "")).strip()
             credits = str(row.get("Credits $", "")).strip()
 
-            if charges and charges != " ":
+            if charges:
                 amount = -parse_amount(charges)  # expenses are negative
-            elif credits and credits != " ":
+            elif credits:
                 amount = parse_amount(credits)  # income is positive
             else:
                 # Skip rows with no amount

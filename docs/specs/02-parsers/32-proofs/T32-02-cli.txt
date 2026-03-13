@@ -1,0 +1,62 @@
+Type: cli
+Command: python -c "
+import csv, tempfile, os
+from pathlib import Path
+from app.parsers.amex import AmexParser
+
+parser = AmexParser()
+
+# Test 1: Tab-only cell in Charges$ is correctly skipped
+with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, newline='') as f:
+    writer = csv.writer(f)
+    writer.writerow(['Category','Card Member','Account Number','Sub-Category','Date','Month-Billed','Transaction','Charges $','Credits $','Personal Spend'])
+    # Row with tab-only charges (whitespace-only, not single space)
+    writer.writerow(['Test','USER','XXX','Test','13/08/2025','August','TAB WHITESPACE TEST','\t',' ',''])
+    tmp = f.name
+
+try:
+    txns = parser.parse(Path(tmp))
+    print(f'Tab-only charges test: skipped {1 - len(txns)} row(s) (expected 0 transactions)')
+    assert len(txns) == 0, f'Expected 0 transactions, got {len(txns)}'
+    print('PASS: tab-only charges cell correctly skipped')
+finally:
+    os.unlink(tmp)
+
+# Test 2: Multi-space cell in Credits$ is correctly skipped
+with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, newline='') as f:
+    writer = csv.writer(f)
+    writer.writerow(['Category','Card Member','Account Number','Sub-Category','Date','Month-Billed','Transaction','Charges $','Credits $','Personal Spend'])
+    writer.writerow(['Test','USER','XXX','Test','13/08/2025','August','MULTI-SPACE TEST','   ','   ',''])
+    tmp = f.name
+
+try:
+    txns = parser.parse(Path(tmp))
+    assert len(txns) == 0, f'Expected 0 transactions, got {len(txns)}'
+    print('PASS: multi-space cells correctly skipped')
+finally:
+    os.unlink(tmp)
+
+# Test 3: Verify normal charges still work
+with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, newline='') as f:
+    writer = csv.writer(f)
+    writer.writerow(['Category','Card Member','Account Number','Sub-Category','Date','Month-Billed','Transaction','Charges $','Credits $','Personal Spend'])
+    writer.writerow(['Food','USER','XXX','Food','13/08/2025','August','COFFEE SHOP','15.00',' ',''])
+    tmp = f.name
+
+try:
+    txns = parser.parse(Path(tmp))
+    assert len(txns) == 1 and txns[0].amount == -15.00
+    print('PASS: normal charges still work correctly (amount: -15.00)')
+finally:
+    os.unlink(tmp)
+"
+Expected: All 3 whitespace guard tests pass
+Timestamp: 2026-03-13T00:00:00Z
+
+Output:
+Tab-only charges test: skipped 1 row(s) (expected 0 transactions)
+PASS: tab-only charges cell correctly skipped
+PASS: multi-space cells correctly skipped
+PASS: normal charges still work correctly (amount: -15.00)
+
+Status: PASS
