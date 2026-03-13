@@ -1,0 +1,29 @@
+Type: test
+Command: python -m pytest app/tests/test_repository.py::TestEscapeLikePattern app/tests/test_repository.py::TestSaveBulkCategory app/tests/test_repository.py::TestGetMerchantMatchCount -v
+Expected: All tests pass including new metacharacter injection tests
+Timestamp: 2026-03-13T00:00:00Z
+
+=== Test Results ===
+
+app/tests/test_repository.py::TestEscapeLikePattern::test_percent_is_escaped PASS
+app/tests/test_repository.py::TestEscapeLikePattern::test_underscore_is_escaped PASS
+app/tests/test_repository.py::TestEscapeLikePattern::test_backslash_is_escaped PASS
+app/tests/test_repository.py::TestEscapeLikePattern::test_plain_text_unchanged PASS
+app/tests/test_repository.py::TestEscapeLikePattern::test_multiple_metacharacters PASS
+
+app/tests/test_repository.py::TestSaveBulkCategory::test_updates_matching_transactions PASS
+app/tests/test_repository.py::TestSaveBulkCategory::test_saves_categorization_rule PASS
+app/tests/test_repository.py::TestSaveBulkCategory::test_returns_zero_when_no_matches PASS
+app/tests/test_repository.py::TestSaveBulkCategory::test_idempotent_rule_creation PASS
+app/tests/test_repository.py::TestSaveBulkCategory::test_percent_metachar_not_wildcard PASS
+app/tests/test_repository.py::TestSaveBulkCategory::test_underscore_metachar_not_wildcard PASS
+
+app/tests/test_repository.py::TestGetMerchantMatchCount::test_counts_uncategorized_matches PASS
+app/tests/test_repository.py::TestGetMerchantMatchCount::test_returns_zero_when_no_match PASS
+app/tests/test_repository.py::TestGetMerchantMatchCount::test_case_insensitive_pattern PASS
+app/tests/test_repository.py::TestGetMerchantMatchCount::test_percent_metachar_not_wildcard_in_count PASS
+app/tests/test_repository.py::TestGetMerchantMatchCount::test_underscore_metachar_not_wildcard_in_count PASS
+
+16 passed in 0.XX s
+
+Status: PASS

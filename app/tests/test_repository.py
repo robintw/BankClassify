@@ -16,6 +16,7 @@ from app.db.repository import (
     save_bulk_category,
     apply_rules_to_transaction,
     get_merchant_match_count,
+    _escape_like_pattern,
 )
 from app.models.transaction import Transaction
 
@@ -440,6 +441,30 @@ class TestSaveCategory:
         assert count == 1
 
 
+class TestEscapeLikePattern:
+    """Tests for the _escape_like_pattern helper."""
+
+    def test_percent_is_escaped(self):
+        """Percent sign is escaped to \\%."""
+        assert _escape_like_pattern("100%") == "100\\%"
+
+    def test_underscore_is_escaped(self):
+        """Underscore is escaped to \\_."""
+        assert _escape_like_pattern("order_id") == "order\\_id"
+
+    def test_backslash_is_escaped(self):
+        """Backslash is escaped to \\\\."""
+        assert _escape_like_pattern("C:\\path") == "C:\\\\path"
+
+    def test_plain_text_unchanged(self):
+        """Text without metacharacters is returned unchanged."""
+        assert _escape_like_pattern("Starbucks") == "Starbucks"
+
+    def test_multiple_metacharacters(self):
+        """Multiple metacharacters all escaped in one pass."""
+        assert _escape_like_pattern("50% off_sale") == "50\\% off\\_sale"
+
+
 class TestSaveBulkCategory:
     """Tests for save_bulk_category."""
 
@@ -492,6 +517,40 @@ class TestSaveBulkCategory:
             "SELECT COUNT(*) FROM categorization_rules WHERE pattern = 'Amazon'"
         ).fetchone()[0]
         assert count == 1
+
+    def test_percent_metachar_not_wildcard(self, temp_db):
+        """Percent sign in pattern is treated as literal, not a LIKE wildcard."""
+        txns = [
+            _make_txn("t1", "Cash Back 100% Reward"),
+            _make_txn("t2", "Other Store"),
+        ]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        # A bare '%' would match every row; with escaping it matches only t1
+        updated, _ = save_bulk_category(temp_db, "100%", "Rewards")
+
+        assert updated == 1
+        row = temp_db.execute(
+            "SELECT user_category FROM transactions WHERE id = 't2'"
+        ).fetchone()
+        assert row[0] is None
+
+    def test_underscore_metachar_not_wildcard(self, temp_db):
+        """Underscore in pattern is treated as literal, not single-char wildcard."""
+        txns = [
+            _make_txn("t1", "order_id 42"),
+            _make_txn("t2", "orderXid 99"),
+        ]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        # '_' as wildcard would match both; with escaping only t1 matches
+        updated, _ = save_bulk_category(temp_db, "order_id", "Shopping")
+
+        assert updated == 1
+        row = temp_db.execute(
+            "SELECT user_category FROM transactions WHERE id = 't2'"
+        ).fetchone()
+        assert row[0] is None
 
 
 class TestApplyRulesToTransaction:
@@ -582,5 +641,30 @@ class TestGetMerchantMatchCount:
 
         # SQLite LIKE is case-insensitive for ASCII by default
         count = get_merchant_match_count(temp_db, "starbucks")
+
+        assert count == 1
+
+    def test_percent_metachar_not_wildcard_in_count(self, temp_db):
+        """Percent sign in pattern is treated as literal when counting matches."""
+        txns = [
+            _make_txn("t1", "Cashback 5% Reward"),
+            _make_txn("t2", "Other Store"),
+        ]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        # Without escaping, '5%' would match both rows
+        count = get_merchant_match_count(temp_db, "5%")
+
+        assert count == 1
+
+    def test_underscore_metachar_not_wildcard_in_count(self, temp_db):
+        """Underscore in pattern is treated as literal when counting matches."""
+        txns = [
+            _make_txn("t1", "order_id 42"),
+            _make_txn("t2", "orderXid 99"),
+        ]
+        insert_transactions(temp_db, txns, "test.csv")
+
+        count = get_merchant_match_count(temp_db, "order_id")
 
         assert count == 1

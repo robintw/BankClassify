@@ -1,0 +1,22 @@
+Type: file
+Command: grep -n "_escape_like_pattern\|ESCAPE" app/db/repository.py
+Expected: Helper function present; ESCAPE clause used in both save_bulk_category and get_merchant_match_count
+Timestamp: 2026-03-13T00:00:00Z
+
+=== Output ===
+
+288:def _escape_like_pattern(pattern: str) -> str:
+332:    escaped = _escape_like_pattern(description_pattern)
+337:        WHERE description LIKE ? ESCAPE '\\'
+378:    escaped = _escape_like_pattern(pattern)
+383:          AND description LIKE ? ESCAPE '\\'
+
+Verification:
+- _escape_like_pattern defined at line 288
+- save_bulk_category calls _escape_like_pattern at line 332, uses ESCAPE clause at line 337
+- get_merchant_match_count calls _escape_like_pattern at line 378, uses ESCAPE clause at line 383
+
+Both functions now escape user-supplied patterns before building the LIKE operand,
+preventing % and _ from acting as LIKE wildcards.
+
+Status: PASS

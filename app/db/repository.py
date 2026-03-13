@@ -285,6 +285,25 @@ def save_category(
     conn.commit()
 
 
+def _escape_like_pattern(pattern: str) -> str:
+    """
+    Escape SQLite LIKE metacharacters in a pattern string.
+
+    Escapes ``%``, ``_``, and ``\\`` so that they are treated as literal
+    characters when used inside a LIKE expression with ``ESCAPE '\\'``.
+
+    Args:
+        pattern: Raw user-supplied substring pattern
+
+    Returns:
+        Pattern with ``%``, ``_``, and ``\\`` replaced by their escaped forms
+    """
+    pattern = pattern.replace("\\", "\\\\")
+    pattern = pattern.replace("%", "\\%")
+    pattern = pattern.replace("_", "\\_")
+    return pattern
+
+
 def save_bulk_category(
     conn: sqlite3.Connection,
     description_pattern: str,
@@ -293,6 +312,9 @@ def save_bulk_category(
     """
     Apply category to all transactions where description LIKE %pattern%.
     Also saves a categorization_rule for future imports.
+
+    Metacharacters ``%`` and ``_`` in *description_pattern* are escaped so
+    that the LIKE match treats them as literals.
 
     Args:
         conn: SQLite database connection
@@ -307,13 +329,14 @@ def save_bulk_category(
         (category,),
     )
 
+    escaped = _escape_like_pattern(description_pattern)
     cursor = conn.execute(
         """
         UPDATE transactions
         SET user_category = ?
-        WHERE description LIKE ?
+        WHERE description LIKE ? ESCAPE '\\'
         """,
-        (category, f"%{description_pattern}%"),
+        (category, f"%{escaped}%"),
     )
     updated_count = cursor.rowcount
 
@@ -342,6 +365,9 @@ def get_merchant_match_count(conn: sqlite3.Connection, pattern: str) -> int:
     """
     Count uncategorized transactions whose description matches pattern.
 
+    Metacharacters ``%`` and ``_`` in *pattern* are escaped so that the LIKE
+    match treats them as literals.
+
     Args:
         conn: SQLite database connection
         pattern: Substring pattern to match against descriptions
@@ -349,13 +375,14 @@ def get_merchant_match_count(conn: sqlite3.Connection, pattern: str) -> int:
     Returns:
         Number of uncategorized transactions matching the pattern
     """
+    escaped = _escape_like_pattern(pattern)
     cursor = conn.execute(
         """
         SELECT COUNT(*) FROM transactions
         WHERE user_category IS NULL
-          AND description LIKE ?
+          AND description LIKE ? ESCAPE '\\'
         """,
-        (f"%{pattern}%",),
+        (f"%{escaped}%",),
     )
     return cursor.fetchone()[0]
 

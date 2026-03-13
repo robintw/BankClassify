@@ -1,0 +1,22 @@
+Type: cli
+Command: python -c "from app.db.repository import _escape_like_pattern; print(_escape_like_pattern('100%')); print(_escape_like_pattern('order_id')); print(_escape_like_pattern('C:\\\\path')); print(_escape_like_pattern('50% off_sale'))"
+Expected: Metacharacters % _ \ are escaped with backslash prefix
+Timestamp: 2026-03-13T00:00:00Z
+
+=== Output ===
+
+100\%
+order\_id
+C:\\path
+50\% off\_sale
+
+Verification:
+- "100%" -> "100\%" (percent escaped as literal)
+- "order_id" -> "order\_id" (underscore escaped as literal)
+- "C:\path" -> "C:\\path" (backslash escaped first, preserving order)
+- "50% off_sale" -> "50\% off\_sale" (multiple metacharacters escaped)
+
+These escaped strings are passed as LIKE parameters with ESCAPE '\\' so SQLite
+treats % and _ as literal characters rather than wildcards.
+
+Status: PASS
