@@ -1,4 +1,5 @@
 """Amex parser for American Express Management Report format."""
+import math
 from pathlib import Path
 import pandas as pd
 from app.models.transaction import Transaction
@@ -44,12 +45,16 @@ class AmexParser(BaseParser):
 
         transactions = []
         for _, row in df.iterrows():
-            txn_date = parse_date(row["Date"])
+            txn_date = parse_date(row["Date"], fmt="%d/%m/%Y")
             description = str(row["Transaction"]).strip()
 
+            # Guard against pandas float NaN leaking through str() as 'nan'
+            def _cell(val):
+                return "" if (isinstance(val, float) and math.isnan(val)) else str(val).strip()
+
             # Determine amount: Charges are expenses (negative), Credits are income (positive)
-            charges = str(row.get("Charges $", "")).strip()
-            credits = str(row.get("Credits $", "")).strip()
+            charges = _cell(row.get("Charges $", ""))
+            credits = _cell(row.get("Credits $", ""))
 
             if charges:
                 amount = -parse_amount(charges)  # expenses are negative
@@ -62,8 +67,8 @@ class AmexParser(BaseParser):
             txn_id = transaction_hash(txn_date, description, amount)
 
             # Build raw_category: Category + " / " + Sub-Category if different
-            category = str(row.get("Category", "")).strip()
-            sub_category = str(row.get("Sub-Category", "")).strip()
+            category = _cell(row.get("Category", ""))
+            sub_category = _cell(row.get("Sub-Category", ""))
 
             if sub_category and sub_category != category:
                 raw_category = f"{category} / {sub_category}"
